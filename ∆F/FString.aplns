@@ -46,7 +46,8 @@
                  :Case  1       
                   result← (⊃⎕RSI) ⍎ opts ScanFStr ⊃args
                ⍝  ¯1: Generate source code for dfn
-                 :Case ¯1                                    
+                 :Case ¯1             
+                  opts.dfn← 1                                           ⍝ No distinction exists in ScanFStr                        
                   result← opts ScanFStr ⊃args  
                ⍝  Else: Run help or other special code
                :Else                                                    ⍝ 'help', etc. => Give help, etc.      
@@ -178,13 +179,15 @@
          ⍝   brC       -   running count of braces '{' lb, '}' rb. Set in dfn ScanAll.
          ⍝   cfL       -   code field running length (for SDCFs). Set in dfn ScanAll.
             ûsr← ⍺                                
-         ⍝  Validate all options passed in ûsr (⍺).  dfn∊ ¯1 0 1; others ∊ 0 1. cache handled in fsc.Get.
-            core← |ûsr.( dfn verbose box auto inline )                  ⍝ For cache, see fsc.Get.
-           11≠ ⎕DR core: ⎕SIGNAL êOpt                                   ⍝ Are core opts bool?
-            VTell← (⎕∘← )⍣(ûsr.(verbose∧¯1≠dfn))                        ⍝ Verbose option message (returns ⍵) 
-            key code← ûsr.cache fsc.Get ⍵ core                          ⍝ Have we cached code ...  
-           ⍬≢ code: VTell code                                          ⍝ ... for this arg & core opts? 
-         ⍝  Shortcuts used explicitly (not just via esc+alphabetic). See SCGenTables.
+         ⍝  The "fingerprint" ûsr options: auto box dfn inline verbose. These are part of the cached value
+         ⍝  The option cache is NOT.
+            finger← ûsr.( auto box dfn inline verbose )  
+         ⍝  Validate all options passed in ûsr (⍺), which must be boolean.
+           11≠ ⎕DR finger, ûsr.cache: ⎕SIGNAL êOpt                      ⍝ User-set ôpts must be boolean
+            VTell← (⎕∘← )⍣ûsr.verbose                                   ⍝ Verbose option message (returns ⍵) 
+            key code← ûsr.cache fsc.Get ⍵ finger                        ⍝ Have we cached code ...  
+           ⍬≢ code: VTell code                                          ⍝ ... for this arg & fingerprint opts? 
+         ⍝  Shortcuts used explicitly (not just via esc+alphabetic). See ShortcutsLoad.
             scA scCD scEl scÐ scF scM scSel← ûsr.inline⊃ shortcuts.byVar 
             ûsr.(lîbObjs)← ⍬                                            ⍝ £ibrary shortcut "autoload" cache...
             ûsr.nl← ûsr.verbose⊃ nl nlVis                               ⍝ A newline escape (`⋄) maps onto nlVis if verbose mode.
@@ -194,7 +197,7 @@
          ⍝  *** START THE SCAN ***                                      ⍝ ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
             flds← '' ScanAll⊢ fstr← ∊⍵                                  ⍝    fstr: char vec of vecs => char vec                    
          ⍝  *** SCAN COMPLETE ***                                       ⍝ ↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓↓
-           0= ≢flds: VTell '(1 0⍴⍬)', '⍨'/⍨ ûsr.dfn≠0                   ⍝ If there are no flds, return 1 by 0 matrix
+           0= ≢flds: VTell '(1 0⍴⍬)', '⍨'/⍨ ûsr.dfn                     ⍝ If there are no flds, return 1 by 0 matrix
             code← CFDfn (ûsr.box⊃ scM scÐ), OrderFlds flds              ⍝ Order fields R-to-L so they will be evaluated L-to-R in ∆F.           
            0=ûsr.dfn: VTell key fsc.Set code                            ⍝ Emit code ready to execute
             fstrQ← ',⍨⊂', AplQt fstr                                    ⍝ Is ûsr.dfn (1,¯1): add quoted fmt string (`⍵0)
@@ -257,16 +260,16 @@
          ⎕EX 't1' 't2'
       :EndSection Constants
       
-      :Section F-String Cache (No Side Effects except on fscCache defined here.) 
+      :Section F-String Cache fsc (No Side Effects except on fscCache defined here.) 
       ⍝  FSCEnableIf <cond>:
-      ⍝    If <cond> is true, fsc.fsc.Get and fsc.fsc.Set will manage the fscCache.
+      ⍝    If <cond> is true, fsc.Get and fsc.Set will manage the fscCache.
       ⍝    Otherwise, they are effectively nops (see their usage).
       ⍝  ========
       ⍝  fscCache:
       ⍝    kk: key list; cc: code-string list;
       ⍝    max: max # of keys to maintain; keep: min to maintain as kk fills.
       ⍝  ======
-      ⍝  fsc.Get:   (key′ code)← ûsr.cache ∇ key← (arg core)
+      ⍝  fsc.Get:   (key′ code)← ûsr.cache ∇ key← (arg finger)
       ⍝    key′ returned may be the <key> passed in OR ⍬.  (CV|⍬)
       ⍝  If ⍺≠0
       ⍝    - For key <key>, see if we have cached <code>, the fstr code equiv of the key.
@@ -279,14 +282,15 @@
       ⍝  Add the k v pair to the arg cache, but keep a finite amount of
       ⍝  the most recent entries. Return code.
       ⍝  If key is ⍬, immediately return code.
-         FSCEnableIf← { fsc cond← ⍺ ⍵
+         FSCEnableIf← { 
+            fsc cond← ⍺ ⍵
            ~cond: _← fsc
-            fsc.( kk cc max keep ) ← ⍬ ⍬ FS_CACHE_MAX FS_CACHE_KEEP  
+            fsc.( kk cc max keep )← ⍬ ⍬ FS_CACHE_MAX FS_CACHE_KEEP  
             fsc.Get← { 0= ⍺: ⍬ ⍬  ⋄ p← kk⍳ ⊂⍵ ⋄ p= ≢kk: ⍵ ⍬ ⋄ ⍵ (p⊃ cc) }  
             fsc.Set← { 
               ⍬≡⍺: ⍵ ⋄ (kk cc),← ⊂¨⍺ ⍵                                  ⍝ Append ⍺, ⍵ to kk, cc.
-              max≥ ≢kk: ⍵⊣ kk∘← 1500⌶ kk                                ⍝ Hash keys <kk>
-               ⍵⊣ kk∘← 1500⌶ kk↑⍨ -keep                                 ⍝ Too many keys? Trunc and rehash.
+              max≥ ≢kk: ⍵                                               ⍝ kk: hash keys 
+               ⍵⊣ kk cc↑¨⊢← -keep                                       ⍝ Hash "full": Trunc and rehash (if done).
             }  
            1: _← fsc
          }
@@ -295,7 +299,7 @@
          fsc.Get← (⍬ ⍬)⍨                                                ⍝ Return constant (key and code value null)
          fsc.Set← ⊢                                                     ⍝ Return right arg, code.
          fsc FSCEnableIf FS_CACHE_ENABLED=1 
-      :EndSection Argument Cache (No Side Effects except cache definitions) 
+      :EndSection Argument Cache fsc (No Side Effects except cache definitions) 
       
       :Section Utilities (Must Have Zero Side Effects) 
       ⍝ ===================================================================================
@@ -547,10 +551,10 @@
    :Section FIX_TIME_ROUTINES 
    ⍝ ===================================================================================
       
-   ⍝ SCGenTables:   sc← ∇ ⍵
+   ⍝ ShortcutsLoad:   sc← ∇ ⍵
    ⍝ At ⎕FIX time, load the run-time userLibrary names and code for user Shortcuts
    ⍝ and similar code (Ð, display, is used internally, so not a true user shortcut).
-   ⍝ See Shortcuts.aplf 
+   ⍝ See Shortcuts.aplf
    ⍝ A (etc): a dfn
    ⍝ scA (etc): [0] local absolute name of dfn (with spaces), [1] its code
    ⍝  For A, B, C, D, F, G, J, M, Q, T, W; all like A example shown here:
@@ -561,12 +565,17 @@
    ⍝  At runtime, we'll generate shortcut code "pointers" scA, scB etc. based on flag ¨inline¨.
    ⍝  Warning: Be sure these can run in user env with any ⎕IO and ⎕ML: Localize them where needed.
    ⍝  NOTE: We are creating multiline objects using the old method for compatibility with Dyalog 19 etc.
-      SCGenTables← {
-         SCTuple← { ( Nm ⍵ ⋄ Fn2SC ⍵ ⋄ ⍵ ) }
-         ⍝ :Section SCTuple Utils 
+      ShortcutsLoad← {
+      ⍝ We verify the expected shortcuts here...
+         ScImportedOk← { from scAll← ⍺ ⍵ 
+           ∧/ scAll (~∊) from.⎕NL ¯3 ¯4:  ⍵  
+            ⍵⊣ ⎕← 'Warning: One or more expected shortcut definitions is missing from ∆F/Shortcuts.aplf'
+         }  
+      ⍝ Here, we generate the shortcut map tuples.
+         SCTuple← { 
             Nm← { ' ', ' ',⍨ ∆THIS, '.', ⍵ }
             Fn2SC← {  
-               src← ⍵,'_src' 
+               src← ⍵,'_src'                                            ⍝ Is there a src literal for the fn? 
               2=⎕NC src: ⎕OR src
                s← 61 ⎕ATX ⍵                                             ⍝ src str in
                b←  (⊂f↓⍨ 2+'←'⍳⍨ f← ⊃s), 1↓ s                           ⍝ body
@@ -580,22 +589,19 @@
               1= ≢ib: ⊃ib                                               ⍝ single stmt; output as is.
                X← '⋄?\{⋄' '⋄$' '⋄\}⋄?' ⎕R '{' '' '}'
                '{', 1↓ X ∊ib,¨ '⋄'                                      
-            }      
-         ⍝ :EndSection SCTuple Utils        
-      ⍝ User-callable functions:          A  B  C  D  F  G J  Q  S  T  W
-      ⍝                                   L (handled ad hoc)
-      ⍝ ∆F-internal (non-user) funtions:  Ð  M
-      ⍝ Others: CircleDiaeresis, Select/First, Ellipsis:
-      ⍝         called only via symbol "⍥, ⊇, …"
+            }  
+            ( Nm ⍵ ⋄ Fn2SC ⍵ ⋄ ⍵ ) 
+         }         
          
-      ⍝ Shortcuts are passed outside this fn via returned value: shortcuts
-         scT← ()                                                        ⍝ Temp namespace 
-         scAll← 'ABCDÐFGJMQSTWÖËÎ' 
-         scMappable← 'ABCDËFGÎJÖQSTW'                                       
-         scByNm← 'AÖËÐFMÎ' 
+         sc← ⎕FIX ⍵                                                     ⍝ Import Shortcuts from files
+         _← ⎕THIS ⎕NS sc                                                ⍝ ... into this namespace 
+         scAll← sc ScImportedOk 'ABCDÐFGJMQSTWÖËÎ'                      ⍝ Ensure all shortcuts are available (or WARN).
+         scMappable← 'ABCDËFGÎJÖQSTW'                                   ⍝ These appear as various shortcuts                                  
+         scByNm← 'AÖËÐFMÎ'                                              ⍝ These only appear by name 
       ⍝  Write all nm->map correspondences into scT.
       ⍝  We'll choose subsets for shortcuts, below
-         _← {scT ⎕VSET ( ↑⍵ ⋄ SCTuple¨⍵ )},¨ scAll 
+         scT← ()                                                        ⍝ Temp namespace 
+         _← { scT ⎕VSET ( ↑⍵ ⋄ SCTuple¨⍵ ) } ,¨scAll 
       ⍝  Generate shortcuts, its tables, and its mapping function
          shortcuts← (   
             byMap:  ↓⍉↑scT ⎕VGET ,¨scMappable                           ⍝ table by fn name
@@ -646,7 +652,7 @@
    ⍝ ====================================================================================
    ⍝ Execute the FIX-TIME Routines
    ⍝ ====================================================================================
-      ∇ ok← Initialise   ; fn_ns; Add2Path
+      ∇ ok← Initialise   ; sc; fn_ns; Add2Path
          :Trap ok← 0   
             :If APL_VERSION < 20
                ⎕← ↑1⍴⊂'❌❌❌ This version of ∆F requires Dyalog 20 or later'
@@ -664,10 +670,8 @@
          ⍝ Only Export from FString namespace  is ∆F
             0 1 ⎕EXPORT¨ (⎕NL ¯3 ¯4) (⊂'∆F')   
             HttpCommand← ⎕NULL                                          ⍝ Will be a namespace after first use (see `G). 
-            2 ⎕FIX '∆F/Shortcuts.aplf' 
-            SCImport                                                    ⍝ Import Shortcuts from files
          ⍝ Sets shortcuts: namespace with global shortcut table and related
-            shortcuts←  SCGenTables ⍬ 
+            shortcuts←  ShortcutsLoad '∆F/Shortcuts.aplf'  
             LoadHelp HELP_HTML_FI
             LIB_AUTO← LoadLibAuto LIB_SRC_FI LIB_AUTO 
             ShowGlobalsIf VERBOSE_RUNTIME
