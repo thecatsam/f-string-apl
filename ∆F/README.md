@@ -4,12 +4,9 @@
 text with embedded APL code fields. It evaluates the fields in the caller's
 environment, formats each field as a two-dimensional block, aligns the blocks
 at the top, pads shorter blocks with spaces underneath, and catenates them
-left to right into a single character matrix.
+left to right into a single character matrix. **∆F** is inspired by Python f-strings, but comes with an APL array style and syntax.
 
-∆F requires **Dyalog APL 20 or later**. It is inspired by Python f-strings,
-but the two syntaxes are **not** compatible. ∆F itself is `⎕IO`- and
-`⎕ML`-independent; the examples below assume `⎕IO←0` and `⎕ML←1`, which
-affects the values the embedded APL expressions produce.
+∆F is `⎕IO`- and `⎕ML`-independent; the examples below use `⎕IO←0` and `⎕ML←1`, but you can use whatever you wish.
 
 ## Contents
 
@@ -41,7 +38,6 @@ For n=1, n×Pi=3.141592653589793
       2       6.283185307179586
       3       9.42477796076938
 ```
-
 </small>
 
 Multiline text is built with the newline escape `` `◇ ``. Space fields such
@@ -55,7 +51,6 @@ Cats      like  toys.
 Elephants enjoy tv.
 Monkeys   eat   fruit.
 ```
-
 </small>
 
 `$` is a shortcut for `⎕FMT`. Arguments after the f-string are referenced
@@ -69,7 +64,6 @@ For n=1, n×Pi=3.14159
       2       6.28319
       3       9.42478
 ```
-
 </small>
 
 The box shortcut `` `B `` boxes one field; the `box` option boxes every
@@ -90,7 +84,6 @@ above its value.
 │ Sam  │ 90 77 83 │     83.3    │
 └──────┴──────────┴─────────────┘
 ```
-
 </small>
 
 The session library shortcut `£` can fetch utilities on demand, by default
@@ -102,7 +95,6 @@ from `./MyDyalogLib`, then the `dfns` workspace, then `./`:
    ∆F '{ £.hex 57005 48879 51966}'
  dead  beef  cafe
 ```
-
 </small>
 
 ## Install and load
@@ -121,15 +113,14 @@ from GitHub. The file `∆F.dyalog` and the directory
   LibUtils.aplns   session library autoload
   Shortcuts.aplf   code field shortcuts
   ParmDefs.apla    default library parameters
-  Help.html        in-APL help
+  README.html      in-APL help
 ```
-
 </small>
 
 Load ∆F into `⎕SE` (or another target namespace):
 
 ```
-      ]load ∆F -target=⎕SE
+    ]load ∆F -target=⎕SE
 ```
 
 This creates the namespace `⎕SE.FString`, containing `∆F`, and by default
@@ -145,17 +136,14 @@ directory when they are reloaded later. Keep the layout above intact.
 Display the in-APL help (via Dyalog's HtmlRenderer, falling back to Ride)
 with either of:
 
-```
-   ∆F⍨ 'help'
-   'help' ∆F ⍬
-```
+   `∆F⍨ 'help'`    or    `'help' ∆F ⍬`
 
 ## Call syntax
 
 | Call | Meaning |
 | --- | --- |
 | `∆F fstr` | Evaluate f-string `fstr` with default options; return a character matrix. |
-| `∆F fstr arg1 arg2 …` | As above; the arguments may be referenced from code fields with omega shortcuts. |
+| `∆F fstr arg1 arg2 …` | As above with arguments; the args may be referenced from code fields with omega shortcuts. |
 | <code>options&nbsp;∆F&nbsp;fstr&nbsp;<small>[arg1&nbsp;arg2&nbsp;…]</small></code> | As above, with positional or keyword options (see [Options](#options)). |
 | `'help' ∆F ⍬` *or* `∆F⍨ 'help'` | Display help; the right argument is ignored. See [Special calls](#special-calls). |
 
@@ -179,7 +167,6 @@ Details:
     ) ⍬                                ⍝ ⍬ is a dummy argument
   Name: Smith, Mary J. Address is: 5108 Grover St. in Omaha, Nebraska.
   ```
-
 </small>
 
 - Arguments after the f-string form a strand. Enclose any argument that is
@@ -252,7 +239,7 @@ spacing between fields; all spacing is under your control.
 | Code | `{` APL code `}` | `{tempC}`, `{"F5.1" $ cv}` |
 | Space | `{` spaces `}` | `{ }`, `{     }`, `{}` |
 
-Each field is formatted with `⎕FMT`, so numbers, nested arrays, and
+Each field is formatted behind the scenes with `⎕FMT`, so numbers, nested arrays, and
 higher-dimensional arrays display as APL would display them. Fields are
 top-aligned and padded below to the height of the tallest field.
 
@@ -281,12 +268,14 @@ Mouse    Mickey
 
 ### Space fields
 
-A space field is braces containing only spaces: `{ }` is one column of
+A space field is comprised of braces with zero or more spaces inside: `{ }` is one column of
 spaces, `{     }` is five, and `{}` is a null space field of width zero.
 The field is as tall as the tallest neighbouring field. For very wide gaps,
 use a code field instead, for example `{1000⍴""}`. A null space field's
 only job is to separate adjacent fields, typically two text fields, so each
 is formatted in its own rectangle:
+
+<small>
 
 ```
    ∆F 'Cat`◇Elephant `◇Mouse{}Felix`◇Dumbo`◇Mickey'
@@ -294,6 +283,7 @@ Cat      Felix
 Elephant Dumbo
 Mouse    Mickey
 ```
+</small>
 
 ### Code fields
 
@@ -301,6 +291,8 @@ A code field is a dfn body in braces. It may contain arbitrary APL:
 variables, expressions of any shape, depth, and type, multiple statements
 separated by `⋄`, guards, and local assignments. It must return a value on
 every path; that value becomes the field.
+
+<small>
 
 ```
    name← 'Fred' ◇ age← 43
@@ -312,6 +304,7 @@ The patient's name is Fred. Fred is 43 years old.
 The temperature is 35°C or  95°F.
                    85°C    185°F
 ```
+</small>
 
 Points to remember:
 
@@ -400,7 +393,6 @@ elephants      elephants       elephants
 cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses
 ```
-
 </small>
 
 The f-string itself is available as `` `⍵0 ``:
@@ -412,7 +404,6 @@ The f-string itself is available as `` `⍵0 ``:
    ∆F 'Our string {bL, `⍵0, bR} has {≢`⍵0} characters.'
 Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.
 ```
-
 </small>
 
 ## Self-documenting code fields
@@ -423,6 +414,8 @@ field is self-documenting: its source text is displayed alongside its value.
 the value. Spaces immediately before and after the symbol are preserved
 verbatim in the output.
 
+<small>
+
 ```
    name←'John Smith' ◇ age← 34
    ∆F 'Current employee: {name → }, {age→ }.'
@@ -432,6 +425,7 @@ Current employee: name → John Smith, age→ 34.
 Current employee:  name↓     age↓.
                   John Smith  34
 ```
+</small>
 
 `%` is also the dyadic Above shortcut. Position decides: `%` with a right
 operand inside the field is Above; `%` as the final non-space character is
@@ -476,7 +470,6 @@ Notes on individual shortcuts:
   John Smith  29
   Mary Jones  23
   ```
-
 </small>
 
 - **Box** (`` `B ``) boxes even simple scalars and vectors, unlike Dyalog's
@@ -505,6 +498,7 @@ Notes on individual shortcuts:
   documentation for `1200⌶` for the template language.
 
 <small>
+
   ```
      ∆F 'It is now {"t:mm pp" `T ⎕TS}.'
   It is now 8:08 am.
@@ -604,7 +598,6 @@ Notes on individual shortcuts:
             [1 0 0]
             [1 1 0]
   ```
-
 </small>
 
 ## Session library
@@ -631,7 +624,6 @@ We've been called 1 times.
    ∆F t
 We've been called 2 times.
 ```
-
 </small>
 
 `£` on its own is the namespace reference, so ordinary namespace operations
@@ -658,7 +650,6 @@ from the `dfns` workspace are available on first use:
    ∆F '{ ⍸ 1 £.pco ⍳100 }'
 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
 ```
-
 </small>
 
 The rules, precisely:
@@ -757,7 +748,6 @@ file name prefix:
   suffix: ('.aplf' ⋄ '.apla' ⋄ '.aplo' ⋄ '.apln' ⋄ '.json' ⋄ '.dyalog' ⋄ '.txt' ⋄ '.aplv' ⋄ '.aplvv' ⋄ '.aplm')
 )
 ```
-
 </small>
 
 ### Library file types
@@ -811,7 +801,6 @@ The temperature is 11°C or  51.8°F
                    30       86.0
                    60      140.0
 ```
-
 </small>
 
 Calling conventions for the returned dfn `T`:
@@ -873,18 +862,17 @@ and each call displays its result and returns an empty `1 0` matrix.
 
 | Left argument | Effect |
 | --- | --- |
-| `'help'`, `'help-wide'` | Display the help in a wide window with side notes. Any string starting with `help` that is not a narrow variant behaves this way. |
-| `'help-narrow'`, `'help-n'` | Display the help in a narrower window without side notes, until the window is widened. |
+| `'help'` | Display Help information in a separate window. |
 | `'parms'` | Reload library parameters from `∆F/ParmDefs.apla` and `./.∆F`, and display them. Library objects are preserved. |
 | `'parms-c'` | As `'parms'`, with a compact display. |
 | `'path'` | Display the effective library search path. |
 | `'globals'` | Display all load-time globals and their values. Any string starting with `glo` works. |
-| `'symbols'` | Display the special symbols `⍹`, `£`, and the escape character. Any string starting with `sym` works. |
+| `'symbols'` | Display the special symbols `⍹`, `£`, and the escape character. Any string starting with `sym` works. Useful for convenient access to these symbols. |
 | `'*'` | Display symbols, globals, library parameters, and library path. |
 
 </small>
 
-## Load-time configuration
+## Load time configuration
 
 Installation-level settings live in `∆F/Globals.aplns` and take effect when
 ∆F is loaded. Edit that file and reload to change them. `∆F⍨ 'globals'`
@@ -908,7 +896,7 @@ shows the current values.
 | `LIB_PARM_FI` | `'∆F/ParmDefs.apla'` | Default library parameter file. |
 | `LIB_USER_FI` | `'.∆F'` | User library parameter file, relative to the current directory. |
 | `LIB_SRC_FI` | `'∆F/LibUtils.aplns'` | Library autoload source file. |
-| `HELP_HTML_FI` | `'∆F/Help.html'` | Help file loaded at load time, or on demand. |
+| `HELP_HTML_FI` | `'∆F/README.html'` | Help file loaded at load time, or on demand. |
 | `SRC_FI` | `'∆F/FString.aplns'` | Main source file, used by the loader. |
 | `OPTS_KW`, `OPTS_DEFval`, `OPTS_DEFns` | see file | Option names, default values, and defaults as a namespace. |
 | `FS_CACHE_ENABLED` | `1` | Enable the generated-code cache for all calls. |
