@@ -1,12 +1,13 @@
 # ∆F: Formatted String Literals for Dyalog APL
 
-**∆F** (version 0.4.5) interprets *f-strings*: character vectors mixing literal
+**∆F** (version 0.4.5) interprets *f-strings*, character vectors mixing literal
 text with embedded APL code fields. It evaluates the fields in the caller's
 environment, formats each field as a two-dimensional block, aligns the blocks
 at the top, pads shorter blocks with spaces underneath, and catenates them
-left to right into a single character matrix. **∆F** is inspired by Python f-strings, but comes with an APL array style and syntax.
+left to right into a single character matrix. 
+**∆F** is inspired by Python f-strings, but comes with an APL array style and syntax.
 
-∆F is `⎕IO`- and `⎕ML`-independent; the examples below use `⎕IO←0` and `⎕ML←1`, but you can use whatever you wish.
+**∆F** is `⎕IO`- and `⎕ML`-independent; the examples below use `⎕IO←0` and `⎕ML←1`, but you can use whatever you wish.
 
 ## Contents
 
@@ -117,24 +118,27 @@ from GitHub. The file `∆F.dyalog` and the directory
 ```
 </small>
 
-Load ∆F into `⎕SE` (or another target namespace):
+Load **∆F** into `⎕SE` (or another target namespace):
 
 ```
     ]load ∆F -target=⎕SE
 ```
 
 This creates the namespace `⎕SE.FString`, containing `∆F`, and by default
-prepends it to `⎕PATH`, so ∆F can be called simply as `∆F`. It can always be
+prepends it to `⎕PATH`, so **∆F** can be called simply as `∆F`. It can always be
 called in full as `⎕SE.FString.∆F`, and you may alias it, for example
-`mydir.∆F← ⎕SE.FString.∆F`.
+ 
+```
+   mydir.∆F← ⎕SE.FString.∆F
+```
 
 Paths such as `∆F/Shortcuts.aplf`, `∆F/ParmDefs.apla`, and `∆F/Help.html`
-are resolved relative to the current directory when ∆F is loaded, and the
+are resolved relative to the current directory when **∆F** is loaded, and the
 help and parameter files are looked for relative to the then-current
 directory when they are reloaded later. Keep the layout above intact.
 
 Display the in-APL help (via Dyalog's HtmlRenderer, falling back to Ride)
-with either of:
+with either:
 
    `∆F⍨ 'help'`    or    `'help' ∆F ⍬`
 
@@ -184,7 +188,7 @@ Details:
 
 ## Options
 
-Options are given as the left argument to ∆F, either positionally as a
+Options are given as the left argument to **∆F**, either positionally as a
 boolean vector or by keyword as a namespace in APL array notation. Omitted
 options take the defaults shown. Option values must be boolean (`0` or `1`),
 except `dfn`, which may also be `¯1`.
@@ -268,8 +272,10 @@ Mouse    Mickey
 
 ### Space fields
 
-A space field is comprised of braces with zero or more spaces inside: `{ }` is one column of
-spaces, `{     }` is five, and `{}` is a null space field of width zero.
+A space field is comprised of braces with zero or more spaces 
+inside: <code>{&nbsp;}</code> is one column of
+spaces, <code>{&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</code> is five, 
+and `{}` is a null space field of width zero.
 The field is as tall as the tallest neighbouring field. For very wide gaps,
 use a code field instead, for example `{1000⍴""}`. A null space field's
 only job is to separate adjacent fields, typically two text fields, so each
@@ -290,7 +296,7 @@ Mouse    Mickey
 A code field is a dfn body in braces. It may contain arbitrary APL:
 variables, expressions of any shape, depth, and type, multiple statements
 separated by `⋄`, guards, and local assignments. It must return a value on
-every path; that value becomes the field.
+every path; that value becomes the field. It may not include comments.
 
 <small>
 
@@ -352,7 +358,7 @@ time.
 
 | Escape | Inserts | Where |
 | --- | --- | --- |
-| `` `◇ `` or `` `⋄ `` | newline (`⎕UCS 13`) | text fields, quoted strings |
+| `` `◇ ``| newline (`⎕UCS 13`) | text fields, quoted strings |
 | ``` `` ``` | backtick | text fields, quoted strings |
 | `` `{ `` | `{` | text fields |
 | `` `} `` | `}` | text fields |
@@ -378,7 +384,7 @@ f-string, including inside nested dfns. An explicit `` `⍵5 `` sets the
 counter, so a following bare `` `⍵ `` means `` `⍵6 ``. The selected argument
 must exist, or evaluation signals an index error.
 
-<small>
+<small><small>
 
 ```
    C2F← 32+9×÷∘5
@@ -393,7 +399,7 @@ elephants      elephants       elephants
 cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses
 ```
-</small>
+</small></small>
 
 The f-string itself is available as `` `⍵0 ``:
 
@@ -427,7 +433,7 @@ Current employee:  name↓     age↓.
 ```
 </small>
 
-`%` is also the dyadic Above shortcut. Position decides: `%` with a right
+`%` is also the dyadic Above (\`A) shortcut. Position decides: `%` with a right
 operand inside the field is Above; `%` as the final non-space character is
 a vertical self-documenting field.
 
@@ -444,7 +450,7 @@ in `{(`B ⍳`⍵1) % `B ⍳`⍵2}` or `{%/ `B∘⍳¨ `⍵1 `⍵2}`.
 | `` `A ``, `%` | Above | `[⍺] % ⍵` | Centre `⍺` above `⍵`. Omitted `⍺` is a blank line. |
 | `` `B `` | Box | `` [⍺]`B ⍵ `` | Box `⍵`, including scalars and vectors. Optional `⍺` is passed to Dyalog's `disp`. |
 | `` `C `` | Commas | `` [⍺]`C ⍵ `` | Insert separators into the integer part of each number or numeric string in `⍵`. Default: a comma every 3 digits. |
-| `` `D ``, `` `T `` | Date-time | `` [⍺]`T ⍵ `` | Format `⎕TS`-style timestamp(s) `⍵` with `1200⌶` template `⍺`, default `'%ISO%'`. |
+| `` `D ``, `` `T `` | Date-time | `` [⍺]`T ⍵ `` | Format `⎕TS`-style timestamp(s) `⍵` with *string* template `⍺`, default `'%ISO%'`. |
 | `` `F ``, `$` | Format | `[⍺] $ ⍵` | Exactly `[⍺] ⎕FMT ⍵`. |
 | `` `G `` | GetUrl | `` [⍺]`G ⍵ `` | Fetch the text at URL `⍵`. `⍺=1` (default): cleaned text as a vector of lines. `⍺=0`: raw text. |
 | `` `J `` | Justify | `` [⍺]`J ⍵ `` | Justify each row of `⍵` left (`'L'` or `¯1`, the default), centre (`'C'` or `0`), or right (`'R'` or `1`). |
@@ -522,17 +528,17 @@ Notes on individual shortcuts:
 <small>
 
   ```
-     ∆F '{r← ⊃⌽⎕VFI ∊" ",¨`G "https://www.random.org/integers/?num=10&min=0&max=9&col=1&base=10&format=plain&rnd=new" ⋄ "Nums:",r," Ave:",(+/÷≢) r}'
-  Nums: 4 9 6 5 9 8 9 1 5 7  Ave: 6.3
+   ⍝ Show the first 2 lines at dyalog.com
+     ∆F'{ ∊" ",⍨¨2↑ `G "www.dyalog.com"}'
+The tool of thought for software solutions      
   ```
 
   </small>
 
-  (The numbers, of course, differ on every call.)
-
-- **Justify** (`` `J ``) rearranges the blanks within each row of
-  `⎕FMT ⍵`; it does not change the width. Numbers are shown with maximum
-  print precision. An invalid left argument signals a domain error.
+- **Justify** (`` `J ``) justifies each row of
+  `⎕FMT ⍵`, depending on the left argument: if `"R"` or `1`, it right justifies; if `"L"` or `¯1`, jusifies left; if `0`, it centers the text.  Numbers are shown with maximum
+  print precision. 
+  An invalid left argument signals a domain error.
 
 - **Quote** (`` `Q ``) distinguishes character data from numeric data. The
   left argument gives the quote pair: a scalar is used on both sides, and
