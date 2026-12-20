@@ -1,7 +1,7 @@
 :Namespace  
-⍝  ∆FGlobals.aplns => nameless namespace
+⍝  ∆FGlobals.aplns => nameless namespace    
 ⍝  =======================================================================
-⍝  GENERAL GLOBAL VARIABLES:
+⍝  GENERAL GLOBAL VARIABLES: 
 ⍝  These are treated as "installation-level" variables, not user-level variables.
 ⍝  Exported via ∆F.dyalog "loader" to FString via temp ns ⎕SE.∆F⍙Share.
 ⍝  See ∆F.dyalog for details.
