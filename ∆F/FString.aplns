@@ -444,11 +444,9 @@
    ⍝       '⍺' ∆F anything  OR  ∆F⍨'⍺
    ⍝ Special options (⍺).
    ⍝  Documented...
-   ⍝    ∘ ∇⍨'help' | ∇⍨'help-w[ide]'
-   ⍝      Displays the help information in standard (wide) format; returns (1 0⍴0).
-   ⍝    ∘ ∇⍨'help-n[arrow]'
-   ⍝      Displays the help information in narrow format; returns:  (1 0⍴⍬).
-   ⍝    ∘ ∇⍨'parms'
+   ⍝    ∘ ∇⍨'help'  
+   ⍝      Displays the help information; returns (1 0⍴0).
+    ⍝    ∘ ∇⍨'parms'
    ⍝      Resets and returns parameters for £, `L shortcuts in multi-line form.
    ⍝    ∘ ∇⍨'parms-c'
    ⍝      Resets parameters and returns active parameters for £, `L options in compact form.
@@ -480,7 +478,7 @@
         '*'      ≡   val: 1 0⍴⍬⊣ ⎕← ShowAll⍬
       ⍝ If pfx of <val> not 'help', option error.
         'help'   ≢ 4↑val: ⎕SIGNAL êOpt 
-      ⍝ help | help-n[arrow] | help-w[ide]
+      ⍝ help 
          CLoadHtml← {                                                   ⍝ Conditionally load help html file, i.e. if not already loaded...
            22:: ⎕SIGNAL êHelpFi 
            0= ⎕NC ⍵: ⊢⎕THIS.helpHtml← ⊃⎕NGET HELP_HTML_FI 
@@ -492,17 +490,12 @@
             ⍬⊣ 'htmlObj' ⎕WC 'HTMLRenderer',⍥⊆ ⍵ 
          }  
          html← CLoadHtml 'helpHtml' 
-      ⍝ Screen widths determined by help subtype (wide or narrow).
-      ⍝ Is val 'help-n[arrow]' or 'help[-wide]' (wide is default).
-         s← (900 1000) (900 1350)⊃⍨ ~'-n'(1∘∊⍷)val   
-         obj← ('HTML' html) (s,⍨ ⊂'Size') (15 35,⍨ ⊂'Posn') ('Coord' 'ScaledPixel')   
+      ⍝ Screen widths 
+         s← 900 750
+         obj← ('HTML' html) ('Size' s) (15 35,⍨ ⊂'Posn') ('Coord' 'ScaledPixel')   
          1 0⍴⍬⊣ html RenderHtml obj    
       }  
-      ShowSymbols← {
-         ↑(
-            ('  Special: "⍹£`"       ⍝⍝ ⍹:omega-underscore, £:libra(ry), `:escape') 
-         )
-      } 
+      ShowSymbols← { ↑ ('  Special: ⍹ £ `'  ⋄ '  Futures: ', FUTURES\⍨1 0⍴⍨ 2×≢FUTURES  ) } 
       ShowAll← {   
          ⎕← 'Symbols:'
          ⎕← ShowSymbols⍬
