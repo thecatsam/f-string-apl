@@ -491,9 +491,9 @@
             ⍬⊣ 'htmlObj' ⎕WC 'HTMLRenderer',⍥⊆ ⍵ 
          }  
          html← CLoadHtml 'helpHtml' 
-      ⍝ Screen widths 
-         s← 900 750
-         obj← ('HTML' html) ('Size' s) (15 35,⍨ ⊂'Posn') ('Coord' 'ScaledPixel')   
+         s← 900 850        ⍝ Screen size (h w)
+         p←  15  35        ⍝ Start posn'
+         obj← ('HTML' html) ('Size'⊂⍛, s) ('Posn'⊂⍛, p) ('Coord' 'ScaledPixel')   
          1 0⍴⍬ ⊣ html RenderHtml obj   
       }  
       ShowSymbols← { ↑ ('  Special: ⍹ £ `'  ⋄ '  Futures: ', FUTURES\⍨1 0⍴⍨ 2×≢FUTURES  ) } 

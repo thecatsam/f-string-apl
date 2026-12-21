@@ -29,8 +29,6 @@ left to right into a single character matrix. Special *shortcuts* are available 
 
 Embed variables or arbitrary expressions in braces:
 
-<small>
-
 ```
    n← ⍪1+⍳3 ◇ nPi← ⍪○n
    ∆F 'For n={ n }, n×Pi={ nPi }'
@@ -38,12 +36,9 @@ For n=1, n×Pi=3.141592653589793
       2       6.283185307179586
       3       9.42477796076938
 ```
-</small>
 
 Multiline text is built with the newline escape `` `◇ ``. Space fields such
 as `{ }` keep adjacent multiline fields in their own rectangles. Double quotes (`"like these"`) create character strings inside code fields, which look just like APL *dfns*:
-
-<small>
 
 ```
    ∆F 'Cats`◇Elephants`◇Monkeys{ }like`◇enjoy`◇eat{ }{"toys.`◇tv.`◇fruit."}'
@@ -51,12 +46,9 @@ Cats      like  toys.
 Elephants enjoy tv.
 Monkeys   eat   fruit.
 ```
-</small>
 
 `$` is a shortcut for `⎕FMT`. **∆F** arguments after the f-string are referenced
 with omega shortcuts such as `` `⍵1 `` and `` `⍵2 ``:
-
-<small>
 
 ```
    ∆F 'For n={ ⍪`⍵2 }, n×Pi={ `⍵1 $ ○`⍵2 }' 'F7.5' (1 2 3)
@@ -64,13 +56,10 @@ For n=1, n×Pi=3.14159
       2       6.28319
       3       9.42478
 ```
-</small>
 
 The box shortcut `` `B `` boxes one field; the `box` option (to **∆F**) boxes every
 field. A code field ending in `↓` is self-documenting: its source is shown
 above its value.
-
-<small>
 
 ```
    names←  ⍪'Ted' 'Mary' 'Sam'
@@ -84,27 +73,21 @@ above its value.
 │ Sam  │ 90 77 83 │     83.3    │
 └──────┴──────────┴─────────────┘
 ```
-</small>
 
 The session library shortcut `£` can fetch utilities on demand, by default
 from `./MyDyalogLib`, then the `dfns` workspace, then `./`:
-
-<small>
 
 ```
 ⍝  Call hex from the dfns workspace.
    ∆F '{ £.hex 57005 48879 51966}'
  dead  beef  cafe
 ```
-</small>
 
 ## Install and load
 
 Download or clone [thecatsam/f-string-apl](https://github.com/thecatsam/f-string-apl)
 from GitHub. The file `∆F.dyalog` and the directory
 `∆F` must be peers in your current working directory (`]cd` shows it):
-
-<small>
 
 ```
 ∆F.dyalog          loader
@@ -116,7 +99,6 @@ from GitHub. The file `∆F.dyalog` and the directory
   ParmDefs.apla    default library parameters
   README.html      in-APL help
 ```
-</small>
 
 Load **∆F** into `⎕SE` (or another target namespace):
 
@@ -159,19 +141,18 @@ Details:
   arguments, enclose it or add a dummy argument, so the pieces are not taken
   as separate arguments:
 
-<small>
-
   ```
-     ∆F (                              ⍝ Copious explanatory comments!
-       'Name: '
-       '{lastNm}, '                    ⍝ The last name
-       '{firstNm} {MI}. '              ⍝ The first name and middle initial
+
+     lastNm← ...  ⋄ ...        ⍝ Define vars 
+     ∆F (                      ⍝ APL comments
+       'Name: '           
+       '{lastNm}, '            ⍝ The last name
+       '{firstNm} {MI}. '      ⍝ 1st name, middle initial
        'Address is: '
        '{street} in {city}, {state}.'  ⍝ US address.
-    ) ⍬                                ⍝ ⍬ is a dummy argument
-  Name: Smith, Mary J. Address is: 5108 Grover St. in Omaha, Nebraska.
+    ) ⍬                        ⍝ ⍬ is a dummy argument
+  Name: Smith, Mary J. Address is: 5108 Grover St. in Omaha, NB.
   ```
-</small>
 
 - Arguments after the f-string form a strand. Enclose any argument that is
   not a scalar or a simple vector of scalars as needed, for example
@@ -257,7 +238,7 @@ the backtick (configurable at load time; see
   `⎕UCS 13`; in verbose mode it is rendered as `␤`).
 - `` `{ `` and `` `} `` insert literal braces. A lone `}` in text needs no
   escape, but `` `} `` is accepted.
-- ``` `` ``` (two backticks) inserts one backtick.
+- `` `` `` (two backticks) inserts one backtick.
 - A backtick before any other character is literal: both characters appear.
 
 Adjacent multiline text fields would otherwise merge into one rectangle.
@@ -281,15 +262,12 @@ use a code field instead, for example `{1000⍴""}`. A null space field's
 only job is to separate adjacent fields, typically two text fields, so each
 is formatted in its own rectangle:
 
-<small>
-
 ```
    ∆F 'Cat`◇Elephant `◇Mouse{}Felix`◇Dumbo`◇Mickey'
 Cat      Felix
 Elephant Dumbo
 Mouse    Mickey
 ```
-</small>
 
 ### Code fields
 
@@ -297,8 +275,6 @@ A code field is a dfn body in braces. It may contain arbitrary APL:
 variables, expressions of any shape, depth, and type, multiple statements
 separated by `⋄`, guards, and local assignments. It must return a value on
 every path; that value becomes the field. It may not include comments.
-
-<small>
 
 ```
    name← 'Fred' ◇ age← 43
@@ -310,7 +286,6 @@ The patient's name is Fred. Fred is 43 years old.
 The temperature is 35°C or  95°F.
                    85°C    185°F
 ```
-</small>
 
 Points to remember:
 
@@ -346,7 +321,7 @@ time.
   do this job. The opening quote of a pair such as `«` is an ordinary
   character inside the string.
 - `` `◇ `` and `` `⋄ `` insert a newline inside a quoted string, and
-  ``` `` ``` inserts one backtick. A backtick before any other character is
+  `` `` `` inserts one backtick. A backtick before any other character is
   literal.
 - Braces, `$`, `%`, `£`, `⍹`, and shortcut sequences are not special inside
   a quoted string.
@@ -359,7 +334,7 @@ time.
 | Escape | Inserts | Where |
 | --- | --- | --- |
 | `` `◇ ``| newline (`⎕UCS 13`) | text fields, quoted strings |
-| ``` `` ``` | backtick | text fields, quoted strings |
+| `` `` `` | backtick | text fields, quoted strings |
 | `` `{ `` | `{` | text fields |
 | `` `} `` | `}` | text fields |
 
@@ -384,12 +359,10 @@ f-string, including inside nested dfns. An explicit `` `⍵5 `` sets the
 counter, so a following bare `` `⍵ `` means `` `⍵6 ``. The selected argument
 must exist, or evaluation signals an index error.
 
-<small><small>
-
 ```
    C2F← 32+9×÷∘5
-   ∆F 'The temperature is {"I2" $ `⍵1}°C or {"F5.1" $ C2F `⍵1}°F' (11 15 20)
-The temperature is 11°C or 51.8°F
+   ∆F 'The temp is {"I2" $ `⍵1}°C or {"F5.1" $ C2F `⍵1}°F' (11 15 20)
+The temp is 11°C or 51.8°F
                    15      59.0
                    20      68.0
 
@@ -399,18 +372,14 @@ elephants      elephants       elephants
 cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses
 ```
-</small></small>
 
 The f-string itself is available as `` `⍵0 ``:
-
-<small>
 
 ```
    bL bR← '«»'
    ∆F 'Our string {bL, `⍵0, bR} has {≢`⍵0} characters.'
 Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.
 ```
-</small>
 
 ## Self-documenting code fields
 
@@ -419,8 +388,6 @@ field is self-documenting: its source text is displayed alongside its value.
 `→` puts the source to the left of the value; `↓` centres it above
 the value. Spaces immediately before and after the symbol are preserved
 verbatim in the output.
-
-<small>
 
 ```
    name←'John Smith' ◇ age← 34
@@ -431,7 +398,6 @@ Current employee: name → John Smith, age→ 34.
 Current employee:  name↓     age↓.
                   John Smith  34
 ```
-</small>
 
 
 ## Shortcuts
@@ -464,15 +430,12 @@ Notes on individual shortcuts:
   narrower over the wider, and stacks them. It is the usual way to add a
   heading over a column:
 
-<small>
-
   ```
      ∆F '{"Employee" % ⍪`⍵1} {"Age" % ⍪`⍵2}' ('John Smith' 'Mary Jones')(29 23)
   Employee    Age
   John Smith  29
   Mary Jones  23 
   ```
-</small>
 
 - **Box** (`` `B ``) boxes even simple scalars and vectors, unlike Dyalog's
   `]box` display mode. The optional left argument is the options argument
@@ -499,8 +462,6 @@ Notes on individual shortcuts:
   treated as `0`. The left argument is a `⎕DT` template; see the Dyalog
   documentation for version 21.
 
-<small>
-
   ```
      ∆F 'It is now {"t:mm pp" `T ⎕TS}.'
   It is now 8:08 am.
@@ -508,8 +469,6 @@ Notes on individual shortcuts:
      ∆F '{"D MMM YYYY ''was a'' Dddd." `T 2025 01 01}'
   1 JAN 2025 was a Wednesday.
   ```
-
-  </small>
 
 - **Format** (`$`, alias `` `F ``) is `⎕FMT`, monadic or dyadic.
 
@@ -521,15 +480,11 @@ Notes on individual shortcuts:
   a domain error if HttpCommand is unavailable, the URL is invalid, or the
   URL cannot be found.
 
-<small>
-
   ```
    ⍝ Show the first 2 lines at dyalog.com
      ∆F'{ ∊" ",⍨¨2↑ `G "www.dyalog.com"}'
-The tool of thought for software solutions      
+   The tool of thought for software solutions      
   ```
-
-  </small>
 
 - **Justify** (`` `J ``) justifies each row of
   `⎕FMT ⍵`, depending on the left argument: if `"R"` or `1`, it right justifies; if `"L"` or `¯1`, jusifies left; if `0`, it centers the text.  Numbers are shown with maximum
@@ -542,8 +497,6 @@ The tool of thought for software solutions
   a character matrix are quoted individually; a character vector is quoted
   whole; nesting is scanned recursively.
 
-<small>
-
   ```
      iv← 1 2 '3' 4 '5'
      ∆F '{iv}'
@@ -552,14 +505,12 @@ The tool of thought for software solutions
   1 2 '3' 4 '5'
   ```
 
-  </small>
-
 - **Serialise** (`` `S ``) displays data arrays and namespaces (name classes
   2 and 9) in APL array notation, via `⎕SE.Dyalog.Array.Serialise`, much as
   `]APLAN.output on` would. If the object contains a function or operator,
   or cannot be serialised, it is displayed unformatted instead.
 
-<small>
+ <small>
 
   ```
      ∆F '{ `S (scal: 3 ◇ vec: ⍳3 ◇ mx: 3 3⍴⎕A ◇ vv: "cats" "dogs" )}'
@@ -590,8 +541,6 @@ The tool of thought for software solutions
   decorator, as in `(⍬ '°C')` or `'wins ' ''`. Unlike `` `Q ``, Wrap does
   not double quote characters inside the wrapped text.
 
-<small>
-
   ```
      ∆F '{"[]" `W ("cats")(⍳2 2 1)(2 2⍴⍳4)(3 3⍴⎕A) }'
    [cats]   [0 0 0]   [0 1]  [ABC]
@@ -600,7 +549,6 @@ The tool of thought for software solutions
             [1 0 0]
             [1 1 0]
   ```
-</small>
 
 ## Session library
 
@@ -613,8 +561,6 @@ discards the library and its contents; reloading library parameters with
 
 Objects can be placed there explicitly, by assignment or by copying:
 
-<small>
-
 ```
    ∆F '{"sieve" "to" £.⎕CY "dfns"}{£.sieve 2 £.to 100}'
 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
@@ -626,7 +572,6 @@ We've been called 1 times.
    ∆F t
 We've been called 2 times.
 ```
-</small>
 
 `£` on its own is the namespace reference, so ordinary namespace operations
 work: `£.⎕NL ¯3`, `£.(name1 name2)`, and so on. Only the `£.name` form
@@ -646,13 +591,10 @@ The search path, file types, and related behaviour are configurable; see
 [Library parameters](#library-parameters). With the defaults, utilities
 from the `dfns` workspace are available on first use:
 
-<small>
-
 ```
    ∆F '{ ⍸ 1 £.pco ⍳100 }'
 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
 ```
-</small>
 
 The rules, precisely:
 
@@ -707,8 +649,6 @@ These display their result and return an empty `1 0` matrix.
 
 The parameters are:
 
-<small>
-
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `auto` | `1` | `1`: autoload undefined `£.name` objects. `0`: never autoload. |
@@ -716,8 +656,6 @@ The parameters are:
 | `path` | `('MyDyalogLib' ⋄ ('dfns' ⋄) ⋄ '.' ⋄)` | Directories and workspaces to search, left to right. |
 | `prefix` | `⍬` | File name prefixes to try in each directory. Ignored for workspaces. |
 | `suffix` | see below | File suffixes to try, in order, each with its leading dot. Ignored for workspaces. |
-
-</small>
 
 In `path`, a simple character vector is a directory, and a vector of
 character vectors is a list of workspaces to copy from with `⎕CY`, in
@@ -739,8 +677,6 @@ to `0` before loading ∆F.
 An example `.∆F` that searches two directories and two workspaces, with a
 file name prefix:
 
-<small>
-
 ```
 (
   auto: 1
@@ -750,7 +686,6 @@ file name prefix:
   suffix: ('.aplf' ⋄ '.apla' ⋄ '.aplo' ⋄ '.apln' ⋄ '.json' ⋄ '.dyalog' ⋄ '.txt' ⋄ '.aplv' ⋄ '.aplvv' ⋄ '.aplm')
 )
 ```
-</small>
 
 ### Library file types
 
@@ -786,8 +721,6 @@ that produces the same matrix when called, with no scanning at all. The
 dfn's right argument is the vector of extra arguments only; the f-string
 is embedded in the dfn and remains available inside it as `` `⍵0 ``.
 
-<small>
-
 ```
    cv← 11 30 60
    t← 'The temperature is {"I2" $ `⍵1}°C or {"F5.1" $ 32+9×`⍵1÷5}°F'
@@ -803,7 +736,6 @@ The temperature is 11°C or  51.8°F
                    30       86.0
                    60      140.0
 ```
-</small>
 
 Calling conventions for the returned dfn `T`:
 
@@ -860,8 +792,6 @@ evaluation. The right argument is ignored, matching is case-insensitive,
 and each call displays its result and returns an empty `1 0` matrix.
 `∆F⍨ 'help'` and `'help' ∆F ⍬` are equivalent, and likewise for the rest.
 
-<small>
-
 | Left argument | Effect |
 | --- | --- |
 | `'help'` | Display Help information in a separate window. |
@@ -872,15 +802,11 @@ and each call displays its result and returns an empty `1 0` matrix.
 | `'symbols'` | Display the special symbols `⍹`, `£`, and the escape character. Any string starting with `sym` works. Useful for convenient access to these symbols. |
 | `'*'` | Display symbols, globals, library parameters, and library path. |
 
-</small>
-
 ## Load time configuration
 
 Installation-level settings live in `∆F/Globals.aplns` and take effect when
 ∆F is loaded. Edit that file and reload to change them. `∆F⍨ 'globals'`
 shows the current values.
-
-<small>
 
 | Global | Default | Meaning |
 | --- | --- | --- |
@@ -905,8 +831,6 @@ shows the current values.
 | `FS_CACHE_MAX`, `FS_CACHE_KEEP` | `100`, `50` | Cache size limit, and the number of entries kept when trimming. Keep the second well below the first. |
 | `SIGNAL_LIB_ERRS` | `0` | `1`: signal library autoload failures during the scan, even for code that never executes. `0`: report only when verbose, and let execution raise the error if the code runs. |
 | `KEEP_SRC_CM` | `0` | Keep source comments in the loaded `FString` and library namespaces. |
-
-</small>
 
 ## Limitations and known issues
 
