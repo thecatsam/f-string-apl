@@ -9,7 +9,7 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    html {
+    html { font-size: 130%;
       color: #1a1a1a;
       color: light-dark(#1a1a1a, #fdfdfd);
       background-color: #fdfdfd;
@@ -78,8 +78,8 @@
     }
     code {
       white-space: pre-wrap;
-      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-      font-size: 85%;
+      font-family: "APL387 Unicode", "APL", Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size:  100%;
       margin: 0;
       hyphens: manual;
     }
@@ -165,7 +165,7 @@
       vertical-align: middle;
     }
     @media print {
-      html {
+      html { font-size:  100%;
         color-scheme: light only;
       }
       html, body, pre, code {
@@ -707,12 +707,12 @@ Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 chara
 </small>
 
 <h2 id="self-documenting-code-fields">Self-documenting code fields</h2>
-<p>If the last non-space character of a code field is <code>→</code>,
-<code>↓</code>, or <code>%</code>, the field is self-documenting: its
-source text is displayed alongside its value. <code>→</code> puts the
-source to the left of the value; <code>↓</code> and <code>%</code>
-centre it above the value. Spaces immediately before and after the
-symbol are preserved verbatim in the output.</p>
+<p>If the last non-space character of a code field is <code>→</code> or
+<code>↓</code>, the field is self-documenting: its source text is
+displayed alongside its value. <code>→</code> puts the source to the
+left of the value; <code>↓</code> centres it above the value. Spaces
+immediately before and after the symbol are preserved verbatim in the
+output.</p>
 <small>
 
 <pre><code>   name←&#39;John Smith&#39; ◇ age← 34
@@ -724,10 +724,6 @@ Current employee:  name↓     age↓.
                   John Smith  34</code></pre>
 </small>
 
-<p><code>%</code> is also the dyadic Above (`A) shortcut. Position
-decides: <code>%</code> with a right operand inside the field is Above;
-<code>%</code> as the final non-space character is a vertical
-self-documenting field.</p>
 <h2 id="shortcuts">Shortcuts</h2>
 <p>Shortcuts are concise names for useful functions, valid in code
 fields outside quoted strings. They are ordinary APL functions under the
@@ -838,7 +834,7 @@ quote on both sides.</td>
 <td>Next argument after the f-string.</td>
 </tr>
 <tr>
-<td><code>→</code>, <code>↓</code>, <code>%</code> at field end</td>
+<td><code>→</code>, <code>↓</code> at field end</td>
 <td>Self-documenting</td>
 <td><code>{name→}</code>, <code>{name↓}</code></td>
 <td>Show the field source beside or above its value.</td>
@@ -857,7 +853,7 @@ column:</li>
 <pre><code>   ∆F &#39;{&quot;Employee&quot; % ⍪`⍵1} {&quot;Age&quot; % ⍪`⍵2}&#39; (&#39;John Smith&#39; &#39;Mary Jones&#39;)(29 23)
 Employee    Age
 John Smith  29
-Mary Jones  23</code></pre>
+Mary Jones  23 </code></pre>
 </small>
 
 <ul>

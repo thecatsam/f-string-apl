@@ -414,9 +414,9 @@ Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 chara
 
 ## Self-documenting code fields
 
-If the last non-space character of a code field is `→`, `↓`, or `%`, the
+If the last non-space character of a code field is `→` or `↓`, the
 field is self-documenting: its source text is displayed alongside its value.
-`→` puts the source to the left of the value; `↓` and `%` centre it above
+`→` puts the source to the left of the value; `↓` centres it above
 the value. Spaces immediately before and after the symbol are preserved
 verbatim in the output.
 
@@ -432,10 +432,6 @@ Current employee:  name↓     age↓.
                   John Smith  34
 ```
 </small>
-
-`%` is also the dyadic Above (\`A) shortcut. Position decides: `%` with a right
-operand inside the field is Above; `%` as the final non-space character is
-a vertical self-documenting field.
 
 
 ## Shortcuts
@@ -460,7 +456,7 @@ in ```∆F'{(`B ⍳`⍵1) % `B ⍳`⍵2}' 10 11``` or ```∆F'{%/ `B∘⍳¨ `�
 | `` `W `` | Wrap | `` [⍺]`W ⍵ `` | Wrap each row of the simple arrays in `⍵` in left and right decorators from `⍺`. Default decorator is a single quote on both sides. |
 | `` `⍵dd ``, `⍹dd` | Omega, explicit | `` `⍵1 `` | Argument `dd` after the f-string. |
 | `` `⍵ ``, `⍹` | Omega, implicit | `` `⍵ `` | Next argument after the f-string. |
-| `→`, `↓`, `%` at field end | Self-documenting | `{name→}`, `{name↓}` | Show the field source beside or above its value. |
+| `→`, `↓` at field end | Self-documenting | `{name→}`, `{name↓}` | Show the field source beside or above its value. |
 
 Notes on individual shortcuts:
 
@@ -474,7 +470,7 @@ Notes on individual shortcuts:
      ∆F '{"Employee" % ⍪`⍵1} {"Age" % ⍪`⍵2}' ('John Smith' 'Mary Jones')(29 23)
   Employee    Age
   John Smith  29
-  Mary Jones  23
+  Mary Jones  23 
   ```
 </small>
 

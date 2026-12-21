@@ -118,6 +118,7 @@
               c∊ lb_rb: (pfx, c) ∇ w⊣ ûsr.brC+← -/c= lb_rb              ⍝ Inc/dec ûsr.brC as appropriate
               c∊ qtsL:  (pfx, a) ∇ w⊣ a w← ûsr CFQS c w                 ⍝ Process quoted string.
               c= dol:   (pfx, scF) ∇ w                                  ⍝ $ => ⎕FMT 
+              c= pct:   (pfx, scA) ∇ w                                  ⍝ % => Above 
               c= esc:   (pfx, a) ∇ w⊣ a w← ûsr CFEsc w                  ⍝ `⍵, `⋄, `A, `B, etc.
               c= omUs:  (pfx, a) ∇ w⊣ a w← ûsr CFOm w                   ⍝ ⍹, alias to `⍵ (see CFEsc).
               c= libra: (pfx, ûsr libUtils.LibAuto w) ∇ w               ⍝ £ library.
@@ -126,13 +127,13 @@
             ⍝           ⊇ Select / Sane Indexing / Last
               c∊ FUTURES: w ∇⍨ pfx, scCD scEl scSel c⊃⍨ cd el rsu⍳ c    
               ~c∊ selfDoc: ⎕SIGNAL êCfLogic                             ⍝ If guard true, CFBrk leaked unknown char.
-            ⍝  '→', '↓' or '%'. See if a "regular" char/shortcut or self-defining code field
-              ûsr.brC> 1: w ∇⍨ pfx, c scA⊃⍨ c= pct                      ⍝ internal dfn => not SDCF
+            ⍝  '→', '↓'. See if a "regular" char or self-defining code field (SDCF)
+              ûsr.brC> 1: w ∇⍨ pfx, c                       ⍝ internal dfn => not SDCF
                p← +/∧\' '=w
-              rb≠ ⊃p↓w:  w ∇⍨ pfx, c scA⊃⍨ c= pct                       ⍝ not CF-final '}' => not SDCF
+              rb≠ ⊃p↓w:  w ∇⍨ pfx, c                       ⍝ not CF-final '}' => not SDCF
             ⍝  SDCF: SELF-DEFINING CODE FIELD--
                cfLit← AplQt ûsr.cfBeg↑⍨ ûsr.cfL+ p                      ⍝ Put CF-literal in quotes
-               fmtr← scA scM⊃⍨ c='→'                                    ⍝ vert (↓ or %) or horiz. (→) SDCF?
+               fmtr← scA scM⊃⍨ c='→'                                    ⍝ vert (↓) or horiz. (→) SDCF?
                (cfLit, fmtr, CFDfn pfx) (w↓⍨ p+1)                       ⍝ ==> RETURN!
             }   
             
@@ -238,8 +239,8 @@
          cfBrkList,← cd rsu el/⍨ cd rsu el ∊ FUTURES
          tfBrkList← esc lb                 
          lb_rb← lb rb ⋄ om_omUs← om omUs ⋄ sp_sq← sp sq ⋄   esc_lb_rb← esc lb rb  
-      ⍝  self-doc code field chars →↓% (only on rhs of cf, ignoring blanks)
-         selfDoc← ra da pct                                    
+      ⍝  self-doc code field chars →↓ (only on rhs of cf, ignoring blanks)
+         selfDoc← ra da                                    
          
       ⍝  Error constants and fns
          Ê← { ⍺← 11 ⋄ ⊂'EN' ⍺,⍥⊂ 'Message' ⍵ }
