@@ -74,8 +74,8 @@ above its value.
 └──────┴──────────┴─────────────┘
 ```
 
-The session library shortcut `£` can fetch utilities on demand, by default
-from `./MyDyalogLib`, then the `dfns` workspace, then `./`:
+The session library shortcut `£` can fetch utilities on demand, by default searching
+in order <small>files in</small> `./MyDyalogLib` &#10132; <small>objects in the</small> `dfns` <small>workspace</small> &#10132; <small>files in</small> `./`:
 
 ```
 ⍝  Call hex from the dfns workspace.
@@ -98,6 +98,7 @@ from GitHub. The file `∆F.dyalog` and the directory
   Shortcuts.aplf   code field shortcuts
   ParmDefs.apla    default library parameters
   README.html      in-APL help
+  LICENCE          licensing doc
 ```
 
 Load **∆F** into `⎕SE` (or another target namespace):
@@ -136,22 +137,28 @@ with either:
 Details:
 
 - `fstr` is a character vector, or a vector of character vectors, which is
-  enlisted (`∊`) with nothing added between the pieces. The latter form lets
-  an f-string span source lines using APL array notation. With no following
-  arguments, enclose it or add a dummy argument, so the pieces are not taken
-  as separate arguments:
+  enlisted (`∊`) with nothing added between the pieces. The *former* is the
+  typical style for most expressions:
 
   ```
+     ∆F  'If the radius is {`⍵1}, the area is {○`⍵1*2}' 10
+   If the radius is 10, the area is 314.1592654
+  ```
 
-     lastNm← ...  ⋄ ...        ⍝ Define vars 
-     ∆F (                      ⍝ APL comments
-       'Name: '           
-       '{lastNm}, '            ⍝ The last name
-       '{firstNm} {MI}. '      ⍝ 1st name, middle initial
-       'Address is: '
-       '{street} in {city}, {state}.'  ⍝ US address.
-    ) ⍬                        ⍝ ⍬ is a dummy argument
-  Name: Smith, Mary J. Address is: 5108 Grover St. in Omaha, NB.
+  The *latter* form lets
+  an f-string span source lines using APL array notation. When there are no following
+  arguments, as here, enclose it (via `⊂`) or add a dummy argument (like `⍬`), so the pieces are not taken
+  as separate arguments.
+
+  ```
+     radius← 10 
+     ∆F ( 
+        'If the radius is '
+        '{radius}, '
+        'the area is '
+        '{○radius*2}'
+     ) ⍬
+   If the radius is 10, the area is 314.1592654
   ```
 
 - Arguments after the f-string form a strand. Enclose any argument that is
@@ -177,7 +184,7 @@ except `dfn`, which may also be `¯1`.
 Defaults, in positional order:
 
 ```
-0 0 0 1 0 1
+0 0 0 1 0 1    ⍝ dfn, verbose, box, auto, inline, cache
 (
    dfn: 0 ◇ verbose: 0 ◇ box: 0 
    auto: 1 ◇ inline: 0 ◇ cache: 1
@@ -743,7 +750,7 @@ Calling conventions for the returned dfn `T`:
 - Several extra arguments: pass them as a strand, `T arg1 arg2`, exactly
   as they would follow the f-string in a ∆F call.
 - One extra argument that is a character vector or a non-simple array:
-  enclose it, as in `T ⊂cv` above or `T ⊂'abc'`, so it is taken as a
+  enclose it, as in `T ⊂cv` above, so it is taken as a
   single argument rather than as a vector of arguments.
 
 The dfn evaluates its code fields in the environment where it is called,
@@ -755,7 +762,7 @@ and Dyalog system services such as `disp`, array serialisation, and
 HttpCommand. `(verbose: 1)` with `(dfn: 1)` displays the generated dfn
 source, including the embedded f-string, and still returns the dfn.
 
-With `(dfn: ¯1)`, equivalently `¯1 ∆F t`, ∆F returns that dfn source as a
+With `(dfn: ¯1)`, equivalently `¯1 ∆F t`, ∆F returns the output *f-string* source as a
 character vector instead of fixing it as a dfn, which is handy for
 inspecting exactly what an f-string compiles to, or for saving the
 generated code. Combining it with `(verbose: 1)` displays the source as
@@ -782,8 +789,9 @@ the glyph is then passed through untouched.
 - **Ellipsis, `…`**: a range function, like `to` in the `dfns` workspace
   extended to characters: `'a'…'j'` is `'abcdefghij'` and `1…10` is
   `1 2 3 4 5 6 7 8 9 10`, inclusive at both ends, with the step inferred
-  from the first one or two items on the left when given. The ellipses is `⎕UCS 8230`. See
-  [the dfns `to` documentation](https://dfns.dyalog.com/n_to.htm).
+  from the first one or two items on the left when given. The ellipses is `⎕UCS 8230`. 
+  See Adám B's
+  [`to` documentation](https://dfns.dyalog.com/n_to.htm) in the *dfns* workspace.
 
 ## Special calls
 
@@ -795,11 +803,11 @@ and each call displays its result and returns an empty `1 0` matrix.
 | Left argument | Effect |
 | --- | --- |
 | `'help'` | Display Help information in a separate window. |
-| `'parms'` | Reload library parameters from `∆F/ParmDefs.apla` and `./.∆F`, and display them. Library objects are preserved. |
-| `'parms-c'` | As `'parms'`, with a compact display. |
+| `'parms'` | Reload library parameters from `∆F/ParmDefs.apla` and `./.∆F`, and display them, one element per line. Library objects are preserved. |
+| `'parms-c'` | Same as `'parms'`, but with a compact display. |
 | `'path'` | Display the effective library search path. |
-| `'globals'` | Display all load-time globals and their values. Any string starting with `glo` works. |
-| `'symbols'` | Display the special symbols `⍹`, `£`, and the escape character. Any string starting with `sym` works. Useful for convenient access to these symbols. |
+| `'globals'` | Display all load-time globals and their values. |
+| `'symbols'` | Display special hard-to-type symbols:<br>&emsp;Special: ⍹ £ `<br>&emsp;Futures: ⍥ ⊇ … |
 | `'*'` | Display symbols, globals, library parameters, and library path. |
 
 ## Load time configuration
@@ -840,11 +848,11 @@ Keyword options and APL array
 - **Reserved glyphs in code fields.** Outside quoted strings, `$`, `%`,
   `£`, `⍹`, backtick sequences, and any enabled future-behaviour glyphs
   (`⍥`, `⊇`, `…`) always have their ∆F meanings. Enabling
-  `⍥` in `FUTURES` (the default) replaces its standard Dyalog meaning inside code fields.
+  `⍥` in `FUTURES` (the default) augments its standard Dyalog meaning inside code fields.
 - **Cached calls do not rescan.** Autoload is a scan-time side effect, so
   a cached call will not retry loading a library object that has since
   been deleted or replaced. Use `(cache: 0)` to force a rescan.
-- **GetUrl needs the network** and Dyalog's HttpCommand, loaded on first
+- **GetUrl needs the network** and Dyalog's HttpCommand, which is loaded on first
   use. The cleaned-text mode is a simple tag stripper, not an HTML parser.
 - **Performance.** Scanning an f-string is interpreted APL and is
   relatively slow on first use. The code cache makes repeated calls much
