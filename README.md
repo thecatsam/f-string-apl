@@ -62,6 +62,13 @@ field. A code field ending in `↓` is self-documenting: its source is shown
 above its value.
 
 ```
+    ∆F 'f:{`B f} ≢f:{`B ≢¨f}'
+f:┌───┬──┬─────────┐ ≢f:┌─────┐
+  │   │  │┌─┬─┬───┐│    │2 1 3│
+  │1 0│12││1│0│0 1││    └─────┘
+  │   │  │└─┴─┴───┘│           
+  └───┴──┴─────────┘           
+      
    names←  ⍪'Ted' 'Mary' 'Sam'
    scores← ⍪(70 66 44) (82 88 92) (90 77 83)
    Ave← +/÷≢

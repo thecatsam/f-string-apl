@@ -335,7 +335,14 @@ For n=1, n×Pi=3.14159
 <code>box</code> option (to <strong>∆F</strong>) boxes every field. A
 code field ending in <code>↓</code> is self-documenting: its source is
 shown above its value.</p>
-<pre><code>   names←  ⍪&#39;Ted&#39; &#39;Mary&#39; &#39;Sam&#39;
+<pre><code>    ∆F &#39;f:{`B f} ≢f:{`B ≢¨f}&#39;
+f:┌───┬──┬─────────┐ ≢f:┌─────┐
+  │   │  │┌─┬─┬───┐│    │2 1 3│
+  │1 0│12││1│0│0 1││    └─────┘
+  │   │  │└─┴─┴───┘│           
+  └───┴──┴─────────┘           
+      
+   names←  ⍪&#39;Ted&#39; &#39;Mary&#39; &#39;Sam&#39;
    scores← ⍪(70 66 44) (82 88 92) (90 77 83)
    Ave← +/÷≢
    (box: 1) ∆F &#39;{names↓}{scores↓}{1⍕Ave¨scores↓}&#39;
@@ -1678,7 +1685,14 @@ For n=1, n×Pi=3.14159
 <code>box</code> option (to <strong>∆F</strong>) boxes every field. A
 code field ending in <code>↓</code> is self-documenting: its source is
 shown above its value.</p>
-<pre><code>   names←  ⍪&#39;Ted&#39; &#39;Mary&#39; &#39;Sam&#39;
+<pre><code>    ∆F &#39;f:{`B f} ≢f:{`B ≢¨f}&#39;
+f:┌───┬──┬─────────┐ ≢f:┌─────┐
+  │   │  │┌─┬─┬───┐│    │2 1 3│
+  │1 0│12││1│0│0 1││    └─────┘
+  │   │  │└─┴─┴───┘│           
+  └───┴──┴─────────┘           
+      
+   names←  ⍪&#39;Ted&#39; &#39;Mary&#39; &#39;Sam&#39;
    scores← ⍪(70 66 44) (82 88 92) (90 77 83)
    Ave← +/÷≢
    (box: 1) ∆F &#39;{names↓}{scores↓}{1⍕Ave¨scores↓}&#39;
