@@ -1,6 +1,6 @@
 # ∆F: Formatted String Literals for Dyalog APL
 
-**∆F** (version v.0.6.0) is a tool that interprets APL *f-strings*&mdash; character vectors that mix multiline literal
+**∆F** (version v.0.6.1) is a tool that interprets APL *f-strings*&mdash; character vectors that mix multiline literal
 text with embedded code, variables, and formatting instructions. It evaluates code in the caller's
 environment and formats each text, code, or spacing sequence (a *field*) as a two-dimensional block, aligns the blocks, and catenates them
 left to right into a single character matrix. Special *shortcuts* are available to handle boxing, dates and times, numerical formatting, and more, using Dyalog utilities.
@@ -8,6 +8,7 @@ left to right into a single character matrix. Special *shortcuts* are available 
 
 **∆F** is `⎕IO`- and `⎕ML`-independent; the examples below use `⎕IO←0` and `⎕ML←1`, but you can use whatever you wish.
 
+<a id="contents"></a>
 ## Contents
 
 - [Quick start](#quick-start)
@@ -90,6 +91,8 @@ in order <small>files in</small> `./MyDyalogLib` &#10132; <small>objects in the<
  dead  beef  cafe
 ```
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Install and load
 
 Download or clone [thecatsam/f-string-apl](https://github.com/thecatsam/f-string-apl)
@@ -131,6 +134,8 @@ Display the in-APL help (via Dyalog's HtmlRenderer, falling back to Ride)
 with either:
 
    `∆F⍨ 'help'`    or    `'help' ∆F ⍬`
+
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Call syntax
 
@@ -181,6 +186,8 @@ Details:
 - Code fields run in the caller's environment: names resolve there (and via
   `⎕PATH`), not inside `FString`.
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Options
 
 Options are given as the left argument to **∆F**, either positionally as a
@@ -226,6 +233,8 @@ fields:
 
 Note that a code field returning a null value, such as `{""}`, still gets a
 (zero-width) box, while a null space field `{}` does not.
+
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Fields
 
@@ -356,6 +365,8 @@ Any other backtick in a text field or quoted string is literal. In a code
 field outside a quoted string, backtick sequences are shortcuts, described
 below.
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Arguments and omega shortcuts
 
 Omega shortcuts select arguments after the f-string, independently of
@@ -395,6 +406,8 @@ The f-string itself is available as `` `⍵0 ``:
 Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.
 ```
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Self-documenting code fields
 
 If the last non-space character of a code field is `→` or `↓`, the
@@ -413,6 +426,8 @@ Current employee:  name↓     age↓.
                   John Smith  34
 ```
 
+
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Shortcuts
 
@@ -563,6 +578,8 @@ Notes on individual shortcuts:
             [1 0 0]
             [1 1 0]
   ```
+
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Session library
 
@@ -720,6 +737,8 @@ an array-notation fallback.
 | any other suffix you add | Try `⎕FIX`; if that fails, deserialise as APL array notation and assign. |
 
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Precomputed dfns and caching
 
 By default, ∆F caches the code generated for each f-string together with
@@ -776,6 +795,8 @@ generated code. Combining it with `(verbose: 1)` displays the source as
 well as returning it, with `` `◇ `` newlines rendered visibly as `␤` in
 the returned text.
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Future behaviours
 
 Three proposed APL behaviours are available inside code fields, controlled
@@ -800,6 +821,8 @@ the glyph is then passed through untouched.
   See Adám B's
   [`to` documentation](https://dfns.dyalog.com/n_to.htm) in the *dfns* workspace.
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Special calls
 
 A character left argument selects a special call instead of an f-string
@@ -817,6 +840,8 @@ and each call displays its result and returns an empty `1 0` matrix.
 | `'symbols'` | Display special hard-to-type symbols:<br>&emsp;Special: ⍹ £ `<br>&emsp;Futures: ⍥ ⊇ … |
 | `'*'` | Display symbols, globals, library parameters, and library path. |
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Load time configuration
 
 Installation-level settings live in `∆F/Globals.aplns` and take effect when
@@ -825,7 +850,7 @@ shows the current values.
 
 | Global | Default | Meaning |
 | --- | --- | --- |
-| `VERSION` | `'v.0.6.0'` | Package version. |
+| `VERSION` | `'v.0.6.1'` | Package version. |
 | `ADD_∆F_TO_PATH` | `1` | Prepend the `FString` namespace to `⎕PATH` at load time. |
 | `TRAP_ERRORS` | `1` | Wrap errors from ∆F with a `∆F` message prefix, preserving the error number. `0` lets raw errors through, which can help debugging. |
 | `VERBOSE_RUNTIME` | `0` | Default for the `verbose` option. |
@@ -847,6 +872,8 @@ shows the current values.
 | `SIGNAL_LIB_ERRS` | `0` | `1`: signal library autoload failures during the scan, even for code that never executes. `0`: report only when verbose, and let execution raise the error if the code runs. |
 | `KEEP_SRC_CM` | `0` | Keep source comments in the loaded `FString` and library namespaces. |
 
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
+
 ## Limitations and known issues
 
 - **Dyalog 20 or later is required. (Version 21, if the Date or Time shortcut is used.)** 
@@ -866,6 +893,8 @@ Keyword options and APL array
   faster, and `(dfn: 1)` avoids scanning entirely. ∆F is designed for ease
   of use, ad hoc debugging, fine-grained formatting, and informal
   interaction, not for bulk output in a hot loop.
+
+<p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Copyright
 
