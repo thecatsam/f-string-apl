@@ -396,6 +396,9 @@ above intact.</p>
 <p>Display the in-APL help (via Dyalog's HtmlRenderer, falling back to
 Ride) with either:</p>
 <p><code>∆F⍨ 'help'</code> or <code>'help' ∆F ⍬</code></p>
+<p>The help information is displayed in an HTML document that can remain
+open independently. (Press the escape key, command-Q, or command-W to
+close the window).</p>
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 <h2 id="call-syntax">Call syntax</h2>
@@ -958,15 +961,19 @@ unescapes the common HTML entities, and returns the remaining text as a
 vector of lines with blank lines collapsed; with <code>⍺=0</code> it
 returns the raw response text. It signals a domain error if HttpCommand
 is unavailable, the URL is invalid, or the URL cannot be found.</p>
-<pre><code> ⍝ Show the first 2 lines at dyalog.com
-   ∆F&#39;{ ∊&quot; &quot;,⍨¨2↑ `G &quot;www.dyalog.com&quot;}&#39;
- The tool of thought for software solutions      </code></pre></li>
+<pre><code> ⍝ Show the first line of the website at dyalog.com
+   ∆F&#39;{ ⊃`G &quot;dyalog.com&quot;}&#39;
+  Dyalog - Dyalog APL - Array-Oriented Programming Language </code></pre></li>
 <li><p><strong>Justify</strong> (<code>`J</code>) justifies each row of
 <code>⎕FMT ⍵</code>, depending on the left argument: if <code>"R"</code>
 or <code>1</code>, it right justifies; if <code>"L"</code> or
 <code>¯1</code>, jusifies left; if <code>0</code>, it centers the text.
 Numbers are shown with maximum print precision. An invalid left argument
-signals a domain error.</p></li>
+signals a domain error.</p>
+<pre><code>    ∆F &#39;{1`J [&quot;Elephant&quot;⋄ &quot;Cat&quot; ⋄ &quot;A&quot;]}&#39;
+ Elephant
+      Cat
+        A</code></pre></li>
 <li><p><strong>Quote</strong> (<code>`Q</code>) distinguishes character
 data from numeric data. The left argument gives the quote pair: a scalar
 is used on both sides, and a two-element argument gives left and right
@@ -1061,8 +1068,8 @@ field is evaluated, searching in order:</p>
 see <a href="#library-parameters">Library parameters</a>. With the
 defaults, utilities from the <code>dfns</code> workspace are available
 on first use:</p>
-<pre><code>   ∆F &#39;{ ⍸ 1 £.pco ⍳100 }&#39;
-2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97</code></pre>
+<pre><code>   ∆F &#39;{ ⍸ 1 £.pco ⍳60 }&#39;
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59</code></pre>
 <p>The rules, precisely:</p>
 <ul>
 <li>Autoload is attempted at most once per name per ∆F call, the first
@@ -1140,7 +1147,8 @@ global.</td>
 </tr>
 <tr>
 <td><code>path</code></td>
-<td><code>('MyDyalogLib' ⋄ ('dfns' ⋄) ⋄ '.' ⋄)</code></td>
+<td><code>(</code><br> <code>'MyDyalogLib/'</code><br> <code>(</code><br> <code>'dfns'</code><br> <code>)</code>
+<br> <code>'./'</code><br><code>)</code></td>
 <td>Directories and workspaces to search, left to right.</td>
 </tr>
 <tr>
@@ -1775,6 +1783,9 @@ above intact.</p>
 <p>Display the in-APL help (via Dyalog's HtmlRenderer, falling back to
 Ride) with either:</p>
 <p><code>∆F⍨ 'help'</code> or <code>'help' ∆F ⍬</code></p>
+<p>The help information is displayed in an HTML document that can remain
+open independently. (Press the escape key, command-Q, or command-W to
+close the window).</p>
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 <h2 id="call-syntax">Call syntax</h2>
@@ -2337,15 +2348,19 @@ unescapes the common HTML entities, and returns the remaining text as a
 vector of lines with blank lines collapsed; with <code>⍺=0</code> it
 returns the raw response text. It signals a domain error if HttpCommand
 is unavailable, the URL is invalid, or the URL cannot be found.</p>
-<pre><code> ⍝ Show the first 2 lines at dyalog.com
-   ∆F&#39;{ ∊&quot; &quot;,⍨¨2↑ `G &quot;www.dyalog.com&quot;}&#39;
- The tool of thought for software solutions      </code></pre></li>
+<pre><code> ⍝ Show the first line of the website at dyalog.com
+   ∆F&#39;{ ⊃`G &quot;dyalog.com&quot;}&#39;
+  Dyalog - Dyalog APL - Array-Oriented Programming Language </code></pre></li>
 <li><p><strong>Justify</strong> (<code>`J</code>) justifies each row of
 <code>⎕FMT ⍵</code>, depending on the left argument: if <code>"R"</code>
 or <code>1</code>, it right justifies; if <code>"L"</code> or
 <code>¯1</code>, jusifies left; if <code>0</code>, it centers the text.
 Numbers are shown with maximum print precision. An invalid left argument
-signals a domain error.</p></li>
+signals a domain error.</p>
+<pre><code>    ∆F &#39;{1`J [&quot;Elephant&quot;⋄ &quot;Cat&quot; ⋄ &quot;A&quot;]}&#39;
+ Elephant
+      Cat
+        A</code></pre></li>
 <li><p><strong>Quote</strong> (<code>`Q</code>) distinguishes character
 data from numeric data. The left argument gives the quote pair: a scalar
 is used on both sides, and a two-element argument gives left and right
@@ -2440,8 +2455,8 @@ field is evaluated, searching in order:</p>
 see <a href="#library-parameters">Library parameters</a>. With the
 defaults, utilities from the <code>dfns</code> workspace are available
 on first use:</p>
-<pre><code>   ∆F &#39;{ ⍸ 1 £.pco ⍳100 }&#39;
-2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97</code></pre>
+<pre><code>   ∆F &#39;{ ⍸ 1 £.pco ⍳60 }&#39;
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59</code></pre>
 <p>The rules, precisely:</p>
 <ul>
 <li>Autoload is attempted at most once per name per ∆F call, the first
@@ -2519,7 +2534,8 @@ global.</td>
 </tr>
 <tr>
 <td><code>path</code></td>
-<td><code>('MyDyalogLib' ⋄ ('dfns' ⋄) ⋄ '.' ⋄)</code></td>
+<td><code>(</code><br> <code>'MyDyalogLib/'</code><br> <code>(</code><br> <code>'dfns'</code><br> <code>)</code>
+<br> <code>'./'</code><br><code>)</code></td>
 <td>Directories and workspaces to search, left to right.</td>
 </tr>
 <tr>

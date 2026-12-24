@@ -135,6 +135,9 @@ with either:
 
    `∆F⍨ 'help'`    or    `'help' ∆F ⍬`
 
+The help information is displayed in an HTML document that can remain open independently.
+(Press the escape key, command-Q, or command-W to close the window).
+
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 ## Call syntax
@@ -510,15 +513,22 @@ Notes on individual shortcuts:
   URL cannot be found.
 
   ```
-   ⍝ Show the first 2 lines at dyalog.com
-     ∆F'{ ∊" ",⍨¨2↑ `G "www.dyalog.com"}'
-   The tool of thought for software solutions      
+   ⍝ Show the first line of the website at dyalog.com
+     ∆F'{ ⊃`G "dyalog.com"}'
+	Dyalog - Dyalog APL - Array-Oriented Programming Language 
   ```
 
 - **Justify** (`` `J ``) justifies each row of
   `⎕FMT ⍵`, depending on the left argument: if `"R"` or `1`, it right justifies; if `"L"` or `¯1`, jusifies left; if `0`, it centers the text.  Numbers are shown with maximum
   print precision. 
   An invalid left argument signals a domain error.
+
+  ```
+      ∆F '{1`J ["Elephant"⋄ "Cat" ⋄ "A"]}'
+   Elephant
+        Cat
+          A
+   ```
 
 - **Quote** (`` `Q ``) distinguishes character data from numeric data. The
   left argument gives the quote pair: a scalar is used on both sides, and
@@ -623,8 +633,8 @@ The search path, file types, and related behaviour are configurable; see
 from the `dfns` workspace are available on first use:
 
 ```
-   ∆F '{ ⍸ 1 £.pco ⍳100 }'
-2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+   ∆F '{ ⍸ 1 £.pco ⍳60 }'
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59
 ```
 
 The rules, precisely:
@@ -684,7 +694,7 @@ The parameters are:
 | --- | --- | --- |
 | `auto` | `1` | `1`: autoload undefined `£.name` objects. `0`: never autoload. |
 | `verbose` | `⎕NULL` | `1`: report autoloads and parameter loading. `⎕NULL` means take the `VERBOSE_RUNTIME` global. |
-| `path` | `('MyDyalogLib' ⋄ ('dfns' ⋄) ⋄ '.' ⋄)` | Directories and workspaces to search, left to right. |
+| `path` | `(`<br>&nbsp;`'MyDyalogLib/'`<br>&nbsp;`(`<br>&emsp;`'dfns'`<br>&nbsp;`)` <br>&nbsp;`'./'`<br>`)` | Directories and workspaces to search, left to right. |
 | `prefix` | `⍬` | File name prefixes to try in each directory. Ignored for workspaces. |
 | `suffix` | see below | File suffixes to try, in order, each with its leading dot. Ignored for workspaces. |
 
