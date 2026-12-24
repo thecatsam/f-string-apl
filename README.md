@@ -198,7 +198,7 @@ boolean vector or by keyword as a namespace in APL array notation. Omitted
 options take the defaults shown. Option values must be boolean (`0` or `1`),
 except `dfn`, which may also be `¯1`.
 
-Defaults, in positional order:
+Defaults, in positional order and by keyword:
 
 ```
 0 0 0 1 0 1    ⍝ dfn, verbose, box, auto, inline, cache
@@ -211,10 +211,10 @@ Defaults, in positional order:
 | # | Keyword | Default | Meaning |
 | --- | --- | --- | --- |
 | 0 | `dfn` | `0` | `1`: return a dfn that produces the matrix when called, instead of the matrix itself. `¯1`: return the source code of that dfn as a character vector. See [Precomputed dfns and caching](#precomputed-dfns-and-caching). |
-| 1 | `verbose` | `0` | `1`: display the generated APL code before executing it, render `` `◇ `` newlines visibly as `␤`, and report session library autoloads. |
-| 2 | `box` | `0` | `1`: box every field separately (null space fields `{}` are discarded after separating their neighbours, so they get no box). |
+| 1 | `verbose` | `0` | `1`: display the generated APL code before executing it, render `` `◇ `` newlines visibly as <big><big>`␤`</big></big>, and report session library autoloads. |
+| 2 | `box` | `0` | `1`: box every field separately, except *null space fields*  `{}`; these are discarded after separating their neighbours, so they get no box. |
 | 3 | `auto` | `1` | `0`: never autoload session library objects for this call; objects already in the library remain usable. `1` honours the library parameters. |
-| 4 | `inline` | `0` | `1`: embed the code of each shortcut used in the generated code, instead of calling into `FString`. With `dfn: 1` this makes the dfn largely standalone; session library references still point at the library namespace. Experimental. |
+| 4 | `inline` | `0` | `1`: embed the code of each shortcut used in the generated code, instead of using their names in `FString`. With `dfn: 1` this makes the dfn largely standalone; session library references still point at the library namespace. Experimental: there appears to be no performance benefit or cost! |
 | 5 | `cache` | `1` | `1`: reuse code generated for an earlier call with the same f-string and options. `0`: rescan the f-string on every call. |
 
 Positional options may be truncated on the right; a scalar sets `dfn` only,
@@ -260,21 +260,21 @@ Text is literal, including any Unicode characters. The escape character is
 the backtick (configurable at load time; see
 [Load-time configuration](#load-time-configuration)):
 
-- `` `◇ `` and `` `⋄ `` insert a newline (actually a carriage return,
-  `⎕UCS 13`; in verbose mode it is rendered as `␤`).
+- `` `⋄ `` <small>(`⎕UCS 8900`)</small> and `` `◇ `` <small>(`⎕UCS 9761`)</small> insert a newline (actually <small>`⎕UCS 13`</small>, a carriage return) into text and quoted strings.
+  In verbose mode it is rendered as the visible <big>`␤`</big>. 
 - `` `{ `` and `` `} `` insert literal braces. A lone `}` in text needs no
   escape, but `` `} `` is accepted.
-- `` `` `` (two backticks) inserts one backtick.
+- `` `` `` (two backticks) inserts one literal backtick.
 - A backtick before any other character is literal: both characters appear.
 
 Adjacent multiline text fields would otherwise merge into one rectangle.
 Separate them with a space field:
 
 ```
-   ∆F 'Cat`◇Elephant`◇Mouse{ }Felix`◇Dumbo`◇Mickey'
-Cat      Felix
-Elephant Dumbo
-Mouse    Mickey
+   ∆F 'Felix`◇Dumbo`◇Mickey{ }the{ }cat`◇elephant`◇mouse'
+Felix  the cat     
+Dumbo      elephant
+Mickey     mouse 
 ```
 
 ### Space fields
@@ -284,7 +284,7 @@ inside: <code>{&nbsp;}</code> is one column of
 spaces, <code>{&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}</code> is five, 
 and `{}` is a null space field of width zero.
 The field is as tall as the tallest neighbouring field. For very wide gaps,
-use a code field instead, for example `{1000⍴""}`. A null space field's
+use a code field instead, for example `{15⍴""}`. A null space field's
 only job is to separate adjacent fields, typically two text fields, so each
 is formatted in its own rectangle:
 
@@ -298,7 +298,7 @@ Mouse    Mickey
 ### Code fields
 
 A code field is a dfn body in braces. It may contain arbitrary APL:
-variables, expressions of any shape, depth, and type, multiple statements
+variables, ∆F shortcuts, APL expressions of any shape, depth, and type, multiple statements
 separated by `⋄`, guards, and local assignments. It must return a value on
 every path; that value becomes the field. It may not include comments.
 
@@ -317,23 +317,22 @@ Points to remember:
 
 - Braces nest, so a code field may contain inner dfns: `{{⍵+1} 41}`.
   Braces inside quoted strings do not count.
-- Inside a code field, `⍵` is the whole right argument to ∆F: the f-string
+- Inside a code field, *unescaped* `⍵` is assigned the whole right argument to ∆F: the f-string
   followed by any extra arguments. Prefer the omega shortcuts below for
   picking out individual arguments. No left argument `⍺` is supplied.
-- Assignments in a code field are local to that field's dfn and do not
+- Regular assignments in a code field are local to that field's dfn and do not
   persist into the caller or into later fields. To keep state, assign into
   the session library (`£.ctr←0`) or another namespace.
 - Shortcuts (next sections) are recognised anywhere in a code field outside
   quoted strings, including inside nested dfns.
-- Outside quoted strings, a backtick in a code field must start a shortcut,
-  an omega expression, or `` `L ``. Anything else is an error, as is an
-  unknown shortcut letter such as `` `X ``. Shortcut letters are uppercase.
+- Outside quoted strings, a backtick in a code field must start a shortcut or an omega expression. Anything else is an error, as is an
+  unknown shortcut letter such as `` `X ``. Current shortcut letters are uppercase only.
 - An unpaired `{` or an unpaired quote in a code field is an error.
 
 ### Quoted strings in code fields
 
 Code fields accept three quote styles. By default these are double quotes,
-APL single quotes, and guillemets `« »`; more pairs can be enabled at load
+APL single quotes, and guillemets `« »`; more or different pairs can be enabled at load
 time.
 
 ```
@@ -374,7 +373,7 @@ below.
 
 Omega shortcuts select arguments after the f-string, independently of
 `⎕IO`. They are valid only in code fields, outside quoted strings. `⍹`
-(omega-underscore, `⎕UCS 9081`) is a synonym for `` `⍵ `` in every form.
+(omega-underscore, <small>`⎕UCS 9081`</small>) is a synonym for `` `⍵ `` in every form.
 
 | Form | Meaning |
 | --- | --- |
@@ -391,8 +390,8 @@ must exist, or evaluation signals an index error.
    C2F← 32+9×÷∘5
    ∆F 'The temp is {"I2" $ `⍵1}°C or {"F5.1" $ C2F `⍵1}°F' (11 15 20)
 The temp is 11°C or 51.8°F
-                   15      59.0
-                   20      68.0
+            15      59.0
+            20      68.0
 
    a← ↑'elephants' 'cats' 'rhinoceroses'
    ∆F '{`⍵ `J a}  {`⍵ `J a}  {`⍵ `J a}' ¯1 0 1
@@ -401,12 +400,12 @@ cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses
 ```
 
-The f-string itself is available as `` `⍵0 ``:
+The f-string itself is available as `` `⍵0 `` (but never as `` `⍵ ``):
 
 ```
    bL bR← '«»'
-   ∆F 'Our string {bL, `⍵0, bR} has {≢`⍵0} characters.'
-Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.
+   ∆F 'Our string {bL, `⍵0, bR} has {≢`⍵0} chars.'
+Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} chars» has 47 chars.
 ```
 
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
@@ -435,20 +434,18 @@ Current employee:  name↓     age↓.
 ## Shortcuts
 
 Shortcuts are concise names for useful functions, valid in code fields
-outside quoted strings. They are ordinary APL functions under the covers:
-they can take left arguments, be composed, and be used with operators, as
-in ```∆F'{(`B ⍳`⍵1) % `B ⍳`⍵2}' 10 11``` or ```∆F'{%/ `B∘⍳¨ `⍵1 `⍵2}' 10 11```.
+outside quoted strings. They are ordinary APL functions under the covers.
 
 | Shortcut | Name | Syntax | Meaning |
 | --- | --- | --- | --- |
 | `` `A ``, `%` | Above | `[⍺] % ⍵` | Centre `⍺` above `⍵`. Omitted `⍺` is a blank line. |
-| `` `B `` | Box | `` [⍺]`B ⍵ `` | Box `⍵`, including scalars and vectors. Optional `⍺` is passed to Dyalog's `disp`. |
+| `` `B `` | Box | `` [⍺]`B ⍵ `` | Box `⍵`, including scalars and vectors. Optional `⍺` is passed to `disp` (from the *dfn* workspace). |
 | `` `C `` | Commas | `` [⍺]`C ⍵ `` | Insert separators into the integer part of each number or numeric string in `⍵`. Default: a comma every 3 digits. |
 | `` `D ``, `` `T `` | Date-time | `` [⍺]`T ⍵ `` | Format `⎕TS`-style timestamp(s) `⍵` with *string* template `⍺`, default `'%ISO%'`. |
 | `` `F ``, `$` | Format | `[⍺] $ ⍵` | Exactly `[⍺] ⎕FMT ⍵`. |
 | `` `G `` | GetUrl | `` [⍺]`G ⍵ `` | Fetch the text at URL `⍵`. `⍺=1` (default): cleaned text as a vector of lines. `⍺=0`: raw text. |
 | `` `J `` | Justify | `` [⍺]`J ⍵ `` | Justify each row of `⍵` left (`'L'` or `¯1`, the default), centre (`'C'` or `0`), or right (`'R'` or `1`). |
-| `` `L ``, `£` | Session library | `£`, `£.name` | The private session library namespace, with autoload. See [Session library](#session-library). |
+| `` `L ``, `£` | Session library | `£`, `£.name` | Reference the private session library namespace or associated objects, with autoload. See [Session library](#session-library). |
 | `` `Q `` | Quote | `` [⍺]`Q ⍵ `` | Recursively put character scalars, vectors, and rows of character arrays in quotes, doubling internal closing quotes. Non-character data is unchanged. Default quotes are APL single quotes. |
 | `` `S `` | Serialise | `` [⍺]`S ⍵ `` | Show `⍵` in APL array notation. `⍺=0` (default): tabular. `⍺=1`: compact, with `◇` separators. |
 | `` `W `` | Wrap | `` [⍺]`W ⍵ `` | Wrap each row of the simple arrays in `⍵` in left and right decorators from `⍺`. Default decorator is a single quote on both sides. |
@@ -655,13 +652,13 @@ The rules, precisely:
   off if the library parameters set `auto: 0`, or if ∆F was loaded with
   the `LIB_AUTO` global set to `0`.
 - If the object cannot be found or loaded, the default behaviour
-  (`SIGNAL_LIB_ERRS` global `0`) is quiet unless verbose: the failure is
+  (the *global* `SIGNAL_LIB_ERRS←0`) is quiet unless the option `verbose` is set: the failure is
   reported as information only, and the expected APL error (typically a
   value error) is signalled later if and when the code field actually
   executes. Code that is guarded off therefore does not error. With
-  `SIGNAL_LIB_ERRS` set to `1` at load time, the error is signalled during
+  `SIGNAL_LIB_ERRS←1` at load time, the error is signalled during
   the scan even if the code never runs.
-- With `(verbose: 1)`, or `verbose: 1` in the library parameters, each
+- With the ∆F option `(verbose: 1)`, or library parameter  `verbose: 1`, each
   autoload is reported, for example:
   `∆F: Copied "pco" into £ibrary from "ws:dfns"`. Later uses of an object
   already in the library are quiet.
@@ -822,12 +819,12 @@ the glyph is then passed through untouched.
 - **Select / last, `⊇`**: dyadically, sane indexing, selecting cells of
   the right argument at the indices given on the left; monadically, the
   last cell of the argument, with scalars and empty arrays returned
-  unchanged, so `{⊇⍪1 2 3}` displays `3`. See
+  unchanged, so `⊇1 2 3` displays `3`. See
   [From](https://aplwiki.com/wiki/From) on the APL wiki.
 - **Ellipsis, `…`**: a range function, like `to` in the `dfns` workspace
   extended to characters: `'a'…'j'` is `'abcdefghij'` and `1…10` is
   `1 2 3 4 5 6 7 8 9 10`, inclusive at both ends, with the step inferred
-  from the first one or two items on the left when given. The ellipses is `⎕UCS 8230`. 
+  from the first one or two items on the left when given. The ellipss is `⎕UCS 8230`. 
   See Adám B's
   [`to` documentation](https://dfns.dyalog.com/n_to.htm) in the *dfns* workspace.
 

@@ -475,7 +475,7 @@ positionally as a boolean vector or by keyword as a namespace in APL
 array notation. Omitted options take the defaults shown. Option values
 must be boolean (<code>0</code> or <code>1</code>), except
 <code>dfn</code>, which may also be <code>¯1</code>.</p>
-<p>Defaults, in positional order:</p>
+<p>Defaults, in positional order and by keyword:</p>
 <pre><code>0 0 0 1 0 1    ⍝ dfn, verbose, box, auto, inline, cache
 (
    dfn: 0 ◇ verbose: 0 ◇ box: 0 
@@ -506,16 +506,17 @@ caching</a>.</td>
 <td><code>verbose</code></td>
 <td><code>0</code></td>
 <td><code>1</code>: display the generated APL code before executing it,
-render <code>`◇</code> newlines visibly as <code>␤</code>, and report
-session library autoloads.</td>
+render <code>`◇</code> newlines visibly as
+<big><big><code>␤</code></big></big>, and report session library
+autoloads.</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>box</code></td>
 <td><code>0</code></td>
-<td><code>1</code>: box every field separately (null space fields
-<code>{}</code> are discarded after separating their neighbours, so they
-get no box).</td>
+<td><code>1</code>: box every field separately, except <em>null space
+fields</em> <code>{}</code>; these are discarded after separating their
+neighbours, so they get no box.</td>
 </tr>
 <tr>
 <td>3</td>
@@ -530,10 +531,10 @@ honours the library parameters.</td>
 <td><code>inline</code></td>
 <td><code>0</code></td>
 <td><code>1</code>: embed the code of each shortcut used in the
-generated code, instead of calling into <code>FString</code>. With
-<code>dfn: 1</code> this makes the dfn largely standalone; session
-library references still point at the library namespace.
-Experimental.</td>
+generated code, instead of using their names in <code>FString</code>.
+With <code>dfn: 1</code> this makes the dfn largely standalone; session
+library references still point at the library namespace. Experimental:
+there appears to be no performance benefit or cost!</td>
 </tr>
 <tr>
 <td>5</td>
@@ -603,28 +604,30 @@ height of the tallest field.</p>
 character is the backtick (configurable at load time; see <a
 href="#load-time-configuration">Load-time configuration</a>):</p>
 <ul>
-<li><code>`◇</code> and <code>`⋄</code> insert a newline (actually a
-carriage return, <code>⎕UCS 13</code>; in verbose mode it is rendered as
-<code>␤</code>).</li>
+<li><code>`⋄</code> <small>(<code>⎕UCS 8900</code>)</small> and
+<code>`◇</code> <small>(<code>⎕UCS 9761</code>)</small> insert a newline
+(actually <small><code>⎕UCS 13</code></small>, a carriage return) into
+text and quoted strings. In verbose mode it is rendered as the visible
+<big><code>␤</code></big>.</li>
 <li><code>`{</code> and <code>`}</code> insert literal braces. A lone
 <code>}</code> in text needs no escape, but <code>`}</code> is
 accepted.</li>
-<li><code> </code> `` (two backticks) inserts one backtick.</li>
+<li><code> </code> `` (two backticks) inserts one literal backtick.</li>
 <li>A backtick before any other character is literal: both characters
 appear.</li>
 </ul>
 <p>Adjacent multiline text fields would otherwise merge into one
 rectangle. Separate them with a space field:</p>
-<pre><code>   ∆F &#39;Cat`◇Elephant`◇Mouse{ }Felix`◇Dumbo`◇Mickey&#39;
-Cat      Felix
-Elephant Dumbo
-Mouse    Mickey</code></pre>
+<pre><code>   ∆F &#39;Felix`◇Dumbo`◇Mickey{ }the{ }cat`◇elephant`◇mouse&#39;
+Felix  the cat     
+Dumbo      elephant
+Mickey     mouse </code></pre>
 <h3 id="space-fields">Space fields</h3>
 <p>A space field is comprised of braces with zero or more spaces inside:
 <code>{ }</code> is one column of spaces, <code>{     }</code> is five,
 and <code>{}</code> is a null space field of width zero. The field is as
 tall as the tallest neighbouring field. For very wide gaps, use a code
-field instead, for example <code>{1000⍴""}</code>. A null space field's
+field instead, for example <code>{15⍴""}</code>. A null space field's
 only job is to separate adjacent fields, typically two text fields, so
 each is formatted in its own rectangle:</p>
 <pre><code>   ∆F &#39;Cat`◇Elephant `◇Mouse{}Felix`◇Dumbo`◇Mickey&#39;
@@ -633,10 +636,10 @@ Elephant Dumbo
 Mouse    Mickey</code></pre>
 <h3 id="code-fields">Code fields</h3>
 <p>A code field is a dfn body in braces. It may contain arbitrary APL:
-variables, expressions of any shape, depth, and type, multiple
-statements separated by <code>⋄</code>, guards, and local assignments.
-It must return a value on every path; that value becomes the field. It
-may not include comments.</p>
+variables, ∆F shortcuts, APL expressions of any shape, depth, and type,
+multiple statements separated by <code>⋄</code>, guards, and local
+assignments. It must return a value on every path; that value becomes
+the field. It may not include comments.</p>
 <pre><code>   name← &#39;Fred&#39; ◇ age← 43
    ∆F &#39;The patient&#39;&#39;s name is {name}. {name} is {age} years old.&#39;
 The patient&#39;s name is Fred. Fred is 43 years old.
@@ -649,27 +652,28 @@ The temperature is 35°C or  95°F.
 <ul>
 <li>Braces nest, so a code field may contain inner dfns:
 <code>{{⍵+1} 41}</code>. Braces inside quoted strings do not count.</li>
-<li>Inside a code field, <code>⍵</code> is the whole right argument to
-∆F: the f-string followed by any extra arguments. Prefer the omega
-shortcuts below for picking out individual arguments. No left argument
-<code>⍺</code> is supplied.</li>
-<li>Assignments in a code field are local to that field's dfn and do not
-persist into the caller or into later fields. To keep state, assign into
-the session library (<code>£.ctr←0</code>) or another namespace.</li>
+<li>Inside a code field, <em>unescaped</em> <code>⍵</code> is assigned
+the whole right argument to ∆F: the f-string followed by any extra
+arguments. Prefer the omega shortcuts below for picking out individual
+arguments. No left argument <code>⍺</code> is supplied.</li>
+<li>Regular assignments in a code field are local to that field's dfn
+and do not persist into the caller or into later fields. To keep state,
+assign into the session library (<code>£.ctr←0</code>) or another
+namespace.</li>
 <li>Shortcuts (next sections) are recognised anywhere in a code field
 outside quoted strings, including inside nested dfns.</li>
 <li>Outside quoted strings, a backtick in a code field must start a
-shortcut, an omega expression, or <code>`L</code>. Anything else is an
-error, as is an unknown shortcut letter such as <code>`X</code>.
-Shortcut letters are uppercase.</li>
+shortcut or an omega expression. Anything else is an error, as is an
+unknown shortcut letter such as <code>`X</code>. Current shortcut
+letters are uppercase only.</li>
 <li>An unpaired <code>{</code> or an unpaired quote in a code field is
 an error.</li>
 </ul>
 <h3 id="quoted-strings-in-code-fields">Quoted strings in code
 fields</h3>
 <p>Code fields accept three quote styles. By default these are double
-quotes, APL single quotes, and guillemets <code>« »</code>; more pairs
-can be enabled at load time.</p>
+quotes, APL single quotes, and guillemets <code>« »</code>; more or
+different pairs can be enabled at load time.</p>
 <pre><code>   ∆F &#39;{&quot;like «this» one&quot;}&#39;
    ∆F &#39;{«like &quot;this&quot; or &#39;&#39;this&#39;&#39;»}&#39;
    ∆F &#39;{&#39;&#39;shown like &#39;&#39;&#39;&#39;this&#39;&#39;&#39;&#39;, &quot;this&quot; or «this».&#39;&#39;}&#39;</code></pre>
@@ -730,8 +734,9 @@ described below.</p>
 shortcuts</h2>
 <p>Omega shortcuts select arguments after the f-string, independently of
 <code>⎕IO</code>. They are valid only in code fields, outside quoted
-strings. <code>⍹</code> (omega-underscore, <code>⎕UCS 9081</code>) is a
-synonym for <code>`⍵</code> in every form.</p>
+strings. <code>⍹</code> (omega-underscore,
+<small><code>⎕UCS 9081</code></small>) is a synonym for <code>`⍵</code>
+in every form.</p>
 <table>
 <thead>
 <tr>
@@ -765,18 +770,19 @@ signals an index error.</p>
 <pre><code>   C2F← 32+9×÷∘5
    ∆F &#39;The temp is {&quot;I2&quot; $ `⍵1}°C or {&quot;F5.1&quot; $ C2F `⍵1}°F&#39; (11 15 20)
 The temp is 11°C or 51.8°F
-                   15      59.0
-                   20      68.0
+            15      59.0
+            20      68.0
 
    a← ↑&#39;elephants&#39; &#39;cats&#39; &#39;rhinoceroses&#39;
    ∆F &#39;{`⍵ `J a}  {`⍵ `J a}  {`⍵ `J a}&#39; ¯1 0 1
 elephants      elephants       elephants
 cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses</code></pre>
-<p>The f-string itself is available as <code>`⍵0</code>:</p>
+<p>The f-string itself is available as <code>`⍵0</code> (but never as
+<code>`⍵</code>):</p>
 <pre><code>   bL bR← &#39;«»&#39;
-   ∆F &#39;Our string {bL, `⍵0, bR} has {≢`⍵0} characters.&#39;
-Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.</code></pre>
+   ∆F &#39;Our string {bL, `⍵0, bR} has {≢`⍵0} chars.&#39;
+Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} chars» has 47 chars.</code></pre>
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 <h2 id="self-documenting-code-fields">Self-documenting code fields</h2>
@@ -798,9 +804,7 @@ Current employee:  name↓     age↓.
 <h2 id="shortcuts">Shortcuts</h2>
 <p>Shortcuts are concise names for useful functions, valid in code
 fields outside quoted strings. They are ordinary APL functions under the
-covers: they can take left arguments, be composed, and be used with
-operators, as in <code>∆F'{(`B ⍳`⍵1) % `B ⍳`⍵2}' 10 11</code> or
-<code>∆F'{%/ `B∘⍳¨ `⍵1 `⍵2}' 10 11</code>.</p>
+covers.</p>
 <table>
 <thead>
 <tr>
@@ -823,7 +827,8 @@ is a blank line.</td>
 <td>Box</td>
 <td><code>[⍺]`B ⍵</code></td>
 <td>Box <code>⍵</code>, including scalars and vectors. Optional
-<code>⍺</code> is passed to Dyalog's <code>disp</code>.</td>
+<code>⍺</code> is passed to <code>disp</code> (from the <em>dfn</em>
+workspace).</td>
 </tr>
 <tr>
 <td><code>`C</code></td>
@@ -865,8 +870,9 @@ cleaned text as a vector of lines. <code>⍺=0</code>: raw text.</td>
 <td><code>`L</code>, <code>£</code></td>
 <td>Session library</td>
 <td><code>£</code>, <code>£.name</code></td>
-<td>The private session library namespace, with autoload. See <a
-href="#session-library">Session library</a>.</td>
+<td>Reference the private session library namespace or associated
+objects, with autoload. See <a href="#session-library">Session
+library</a>.</td>
 </tr>
 <tr>
 <td><code>`Q</code></td>
@@ -1090,16 +1096,16 @@ already loaded still work, and explicit assignment and <code>⎕CY</code>
 still work. Autoload also stays off if the library parameters set
 <code>auto: 0</code>, or if ∆F was loaded with the <code>LIB_AUTO</code>
 global set to <code>0</code>.</li>
-<li>If the object cannot be found or loaded, the default behaviour
-(<code>SIGNAL_LIB_ERRS</code> global <code>0</code>) is quiet unless
-verbose: the failure is reported as information only, and the expected
-APL error (typically a value error) is signalled later if and when the
-code field actually executes. Code that is guarded off therefore does
-not error. With <code>SIGNAL_LIB_ERRS</code> set to <code>1</code> at
-load time, the error is signalled during the scan even if the code never
-runs.</li>
-<li>With <code>(verbose: 1)</code>, or <code>verbose: 1</code> in the
-library parameters, each autoload is reported, for example:
+<li>If the object cannot be found or loaded, the default behaviour (the
+<em>global</em> <code>SIGNAL_LIB_ERRS←0</code>) is quiet unless the
+option <code>verbose</code> is set: the failure is reported as
+information only, and the expected APL error (typically a value error)
+is signalled later if and when the code field actually executes. Code
+that is guarded off therefore does not error. With
+<code>SIGNAL_LIB_ERRS←1</code> at load time, the error is signalled
+during the scan even if the code never runs.</li>
+<li>With the ∆F option <code>(verbose: 1)</code>, or library parameter
+<code>verbose: 1</code>, each autoload is reported, for example:
 <code>∆F: Copied "pco" into £ibrary from "ws:dfns"</code>. Later uses of
 an object already in the library are quiet.</li>
 <li>Because generated code is cached, a repeated identical call does not
@@ -1318,7 +1324,7 @@ the APL wiki.</li>
 <li><strong>Select / last, <code>⊇</code></strong>: dyadically, sane
 indexing, selecting cells of the right argument at the indices given on
 the left; monadically, the last cell of the argument, with scalars and
-empty arrays returned unchanged, so <code>{⊇⍪1 2 3}</code> displays
+empty arrays returned unchanged, so <code>⊇1 2 3</code> displays
 <code>3</code>. See <a href="https://aplwiki.com/wiki/From">From</a> on
 the APL wiki.</li>
 <li><strong>Ellipsis, <code>…</code></strong>: a range function, like
@@ -1326,7 +1332,7 @@ the APL wiki.</li>
 characters: <code>'a'…'j'</code> is <code>'abcdefghij'</code> and
 <code>1…10</code> is <code>1 2 3 4 5 6 7 8 9 10</code>, inclusive at
 both ends, with the step inferred from the first one or two items on the
-left when given. The ellipses is <code>⎕UCS 8230</code>. See Adám B's <a
+left when given. The ellipss is <code>⎕UCS 8230</code>. See Adám B's <a
 href="https://dfns.dyalog.com/n_to.htm"><code>to</code>
 documentation</a> in the <em>dfns</em> workspace.</li>
 </ul>
@@ -1862,7 +1868,7 @@ positionally as a boolean vector or by keyword as a namespace in APL
 array notation. Omitted options take the defaults shown. Option values
 must be boolean (<code>0</code> or <code>1</code>), except
 <code>dfn</code>, which may also be <code>¯1</code>.</p>
-<p>Defaults, in positional order:</p>
+<p>Defaults, in positional order and by keyword:</p>
 <pre><code>0 0 0 1 0 1    ⍝ dfn, verbose, box, auto, inline, cache
 (
    dfn: 0 ◇ verbose: 0 ◇ box: 0 
@@ -1893,16 +1899,17 @@ caching</a>.</td>
 <td><code>verbose</code></td>
 <td><code>0</code></td>
 <td><code>1</code>: display the generated APL code before executing it,
-render <code>`◇</code> newlines visibly as <code>␤</code>, and report
-session library autoloads.</td>
+render <code>`◇</code> newlines visibly as
+<big><big><code>␤</code></big></big>, and report session library
+autoloads.</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>box</code></td>
 <td><code>0</code></td>
-<td><code>1</code>: box every field separately (null space fields
-<code>{}</code> are discarded after separating their neighbours, so they
-get no box).</td>
+<td><code>1</code>: box every field separately, except <em>null space
+fields</em> <code>{}</code>; these are discarded after separating their
+neighbours, so they get no box.</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1917,10 +1924,10 @@ honours the library parameters.</td>
 <td><code>inline</code></td>
 <td><code>0</code></td>
 <td><code>1</code>: embed the code of each shortcut used in the
-generated code, instead of calling into <code>FString</code>. With
-<code>dfn: 1</code> this makes the dfn largely standalone; session
-library references still point at the library namespace.
-Experimental.</td>
+generated code, instead of using their names in <code>FString</code>.
+With <code>dfn: 1</code> this makes the dfn largely standalone; session
+library references still point at the library namespace. Experimental:
+there appears to be no performance benefit or cost!</td>
 </tr>
 <tr>
 <td>5</td>
@@ -1990,28 +1997,30 @@ height of the tallest field.</p>
 character is the backtick (configurable at load time; see <a
 href="#load-time-configuration">Load-time configuration</a>):</p>
 <ul>
-<li><code>`◇</code> and <code>`⋄</code> insert a newline (actually a
-carriage return, <code>⎕UCS 13</code>; in verbose mode it is rendered as
-<code>␤</code>).</li>
+<li><code>`⋄</code> <small>(<code>⎕UCS 8900</code>)</small> and
+<code>`◇</code> <small>(<code>⎕UCS 9761</code>)</small> insert a newline
+(actually <small><code>⎕UCS 13</code></small>, a carriage return) into
+text and quoted strings. In verbose mode it is rendered as the visible
+<big><code>␤</code></big>.</li>
 <li><code>`{</code> and <code>`}</code> insert literal braces. A lone
 <code>}</code> in text needs no escape, but <code>`}</code> is
 accepted.</li>
-<li><code> </code> `` (two backticks) inserts one backtick.</li>
+<li><code> </code> `` (two backticks) inserts one literal backtick.</li>
 <li>A backtick before any other character is literal: both characters
 appear.</li>
 </ul>
 <p>Adjacent multiline text fields would otherwise merge into one
 rectangle. Separate them with a space field:</p>
-<pre><code>   ∆F &#39;Cat`◇Elephant`◇Mouse{ }Felix`◇Dumbo`◇Mickey&#39;
-Cat      Felix
-Elephant Dumbo
-Mouse    Mickey</code></pre>
+<pre><code>   ∆F &#39;Felix`◇Dumbo`◇Mickey{ }the{ }cat`◇elephant`◇mouse&#39;
+Felix  the cat     
+Dumbo      elephant
+Mickey     mouse </code></pre>
 <h3 id="space-fields">Space fields</h3>
 <p>A space field is comprised of braces with zero or more spaces inside:
 <code>{ }</code> is one column of spaces, <code>{     }</code> is five,
 and <code>{}</code> is a null space field of width zero. The field is as
 tall as the tallest neighbouring field. For very wide gaps, use a code
-field instead, for example <code>{1000⍴""}</code>. A null space field's
+field instead, for example <code>{15⍴""}</code>. A null space field's
 only job is to separate adjacent fields, typically two text fields, so
 each is formatted in its own rectangle:</p>
 <pre><code>   ∆F &#39;Cat`◇Elephant `◇Mouse{}Felix`◇Dumbo`◇Mickey&#39;
@@ -2020,10 +2029,10 @@ Elephant Dumbo
 Mouse    Mickey</code></pre>
 <h3 id="code-fields">Code fields</h3>
 <p>A code field is a dfn body in braces. It may contain arbitrary APL:
-variables, expressions of any shape, depth, and type, multiple
-statements separated by <code>⋄</code>, guards, and local assignments.
-It must return a value on every path; that value becomes the field. It
-may not include comments.</p>
+variables, ∆F shortcuts, APL expressions of any shape, depth, and type,
+multiple statements separated by <code>⋄</code>, guards, and local
+assignments. It must return a value on every path; that value becomes
+the field. It may not include comments.</p>
 <pre><code>   name← &#39;Fred&#39; ◇ age← 43
    ∆F &#39;The patient&#39;&#39;s name is {name}. {name} is {age} years old.&#39;
 The patient&#39;s name is Fred. Fred is 43 years old.
@@ -2036,27 +2045,28 @@ The temperature is 35°C or  95°F.
 <ul>
 <li>Braces nest, so a code field may contain inner dfns:
 <code>{{⍵+1} 41}</code>. Braces inside quoted strings do not count.</li>
-<li>Inside a code field, <code>⍵</code> is the whole right argument to
-∆F: the f-string followed by any extra arguments. Prefer the omega
-shortcuts below for picking out individual arguments. No left argument
-<code>⍺</code> is supplied.</li>
-<li>Assignments in a code field are local to that field's dfn and do not
-persist into the caller or into later fields. To keep state, assign into
-the session library (<code>£.ctr←0</code>) or another namespace.</li>
+<li>Inside a code field, <em>unescaped</em> <code>⍵</code> is assigned
+the whole right argument to ∆F: the f-string followed by any extra
+arguments. Prefer the omega shortcuts below for picking out individual
+arguments. No left argument <code>⍺</code> is supplied.</li>
+<li>Regular assignments in a code field are local to that field's dfn
+and do not persist into the caller or into later fields. To keep state,
+assign into the session library (<code>£.ctr←0</code>) or another
+namespace.</li>
 <li>Shortcuts (next sections) are recognised anywhere in a code field
 outside quoted strings, including inside nested dfns.</li>
 <li>Outside quoted strings, a backtick in a code field must start a
-shortcut, an omega expression, or <code>`L</code>. Anything else is an
-error, as is an unknown shortcut letter such as <code>`X</code>.
-Shortcut letters are uppercase.</li>
+shortcut or an omega expression. Anything else is an error, as is an
+unknown shortcut letter such as <code>`X</code>. Current shortcut
+letters are uppercase only.</li>
 <li>An unpaired <code>{</code> or an unpaired quote in a code field is
 an error.</li>
 </ul>
 <h3 id="quoted-strings-in-code-fields">Quoted strings in code
 fields</h3>
 <p>Code fields accept three quote styles. By default these are double
-quotes, APL single quotes, and guillemets <code>« »</code>; more pairs
-can be enabled at load time.</p>
+quotes, APL single quotes, and guillemets <code>« »</code>; more or
+different pairs can be enabled at load time.</p>
 <pre><code>   ∆F &#39;{&quot;like «this» one&quot;}&#39;
    ∆F &#39;{«like &quot;this&quot; or &#39;&#39;this&#39;&#39;»}&#39;
    ∆F &#39;{&#39;&#39;shown like &#39;&#39;&#39;&#39;this&#39;&#39;&#39;&#39;, &quot;this&quot; or «this».&#39;&#39;}&#39;</code></pre>
@@ -2117,8 +2127,9 @@ described below.</p>
 shortcuts</h2>
 <p>Omega shortcuts select arguments after the f-string, independently of
 <code>⎕IO</code>. They are valid only in code fields, outside quoted
-strings. <code>⍹</code> (omega-underscore, <code>⎕UCS 9081</code>) is a
-synonym for <code>`⍵</code> in every form.</p>
+strings. <code>⍹</code> (omega-underscore,
+<small><code>⎕UCS 9081</code></small>) is a synonym for <code>`⍵</code>
+in every form.</p>
 <table>
 <thead>
 <tr>
@@ -2152,18 +2163,19 @@ signals an index error.</p>
 <pre><code>   C2F← 32+9×÷∘5
    ∆F &#39;The temp is {&quot;I2&quot; $ `⍵1}°C or {&quot;F5.1&quot; $ C2F `⍵1}°F&#39; (11 15 20)
 The temp is 11°C or 51.8°F
-                   15      59.0
-                   20      68.0
+            15      59.0
+            20      68.0
 
    a← ↑&#39;elephants&#39; &#39;cats&#39; &#39;rhinoceroses&#39;
    ∆F &#39;{`⍵ `J a}  {`⍵ `J a}  {`⍵ `J a}&#39; ¯1 0 1
 elephants      elephants       elephants
 cats              cats              cats
 rhinoceroses  rhinoceroses  rhinoceroses</code></pre>
-<p>The f-string itself is available as <code>`⍵0</code>:</p>
+<p>The f-string itself is available as <code>`⍵0</code> (but never as
+<code>`⍵</code>):</p>
 <pre><code>   bL bR← &#39;«»&#39;
-   ∆F &#39;Our string {bL, `⍵0, bR} has {≢`⍵0} characters.&#39;
-Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} characters» has 47 characters.</code></pre>
+   ∆F &#39;Our string {bL, `⍵0, bR} has {≢`⍵0} chars.&#39;
+Our string «Our string {bL, `⍵0, bR} has {≢`⍵0} chars» has 47 chars.</code></pre>
 <p align="right"><sub><a href="#contents" title="Returns to top (TOC)">☰↑</a></sub></p>
 
 <h2 id="self-documenting-code-fields">Self-documenting code fields</h2>
@@ -2185,9 +2197,7 @@ Current employee:  name↓     age↓.
 <h2 id="shortcuts">Shortcuts</h2>
 <p>Shortcuts are concise names for useful functions, valid in code
 fields outside quoted strings. They are ordinary APL functions under the
-covers: they can take left arguments, be composed, and be used with
-operators, as in <code>∆F'{(`B ⍳`⍵1) % `B ⍳`⍵2}' 10 11</code> or
-<code>∆F'{%/ `B∘⍳¨ `⍵1 `⍵2}' 10 11</code>.</p>
+covers.</p>
 <table>
 <thead>
 <tr>
@@ -2210,7 +2220,8 @@ is a blank line.</td>
 <td>Box</td>
 <td><code>[⍺]`B ⍵</code></td>
 <td>Box <code>⍵</code>, including scalars and vectors. Optional
-<code>⍺</code> is passed to Dyalog's <code>disp</code>.</td>
+<code>⍺</code> is passed to <code>disp</code> (from the <em>dfn</em>
+workspace).</td>
 </tr>
 <tr>
 <td><code>`C</code></td>
@@ -2252,8 +2263,9 @@ cleaned text as a vector of lines. <code>⍺=0</code>: raw text.</td>
 <td><code>`L</code>, <code>£</code></td>
 <td>Session library</td>
 <td><code>£</code>, <code>£.name</code></td>
-<td>The private session library namespace, with autoload. See <a
-href="#session-library">Session library</a>.</td>
+<td>Reference the private session library namespace or associated
+objects, with autoload. See <a href="#session-library">Session
+library</a>.</td>
 </tr>
 <tr>
 <td><code>`Q</code></td>
@@ -2477,16 +2489,16 @@ already loaded still work, and explicit assignment and <code>⎕CY</code>
 still work. Autoload also stays off if the library parameters set
 <code>auto: 0</code>, or if ∆F was loaded with the <code>LIB_AUTO</code>
 global set to <code>0</code>.</li>
-<li>If the object cannot be found or loaded, the default behaviour
-(<code>SIGNAL_LIB_ERRS</code> global <code>0</code>) is quiet unless
-verbose: the failure is reported as information only, and the expected
-APL error (typically a value error) is signalled later if and when the
-code field actually executes. Code that is guarded off therefore does
-not error. With <code>SIGNAL_LIB_ERRS</code> set to <code>1</code> at
-load time, the error is signalled during the scan even if the code never
-runs.</li>
-<li>With <code>(verbose: 1)</code>, or <code>verbose: 1</code> in the
-library parameters, each autoload is reported, for example:
+<li>If the object cannot be found or loaded, the default behaviour (the
+<em>global</em> <code>SIGNAL_LIB_ERRS←0</code>) is quiet unless the
+option <code>verbose</code> is set: the failure is reported as
+information only, and the expected APL error (typically a value error)
+is signalled later if and when the code field actually executes. Code
+that is guarded off therefore does not error. With
+<code>SIGNAL_LIB_ERRS←1</code> at load time, the error is signalled
+during the scan even if the code never runs.</li>
+<li>With the ∆F option <code>(verbose: 1)</code>, or library parameter
+<code>verbose: 1</code>, each autoload is reported, for example:
 <code>∆F: Copied "pco" into £ibrary from "ws:dfns"</code>. Later uses of
 an object already in the library are quiet.</li>
 <li>Because generated code is cached, a repeated identical call does not
@@ -2705,7 +2717,7 @@ the APL wiki.</li>
 <li><strong>Select / last, <code>⊇</code></strong>: dyadically, sane
 indexing, selecting cells of the right argument at the indices given on
 the left; monadically, the last cell of the argument, with scalars and
-empty arrays returned unchanged, so <code>{⊇⍪1 2 3}</code> displays
+empty arrays returned unchanged, so <code>⊇1 2 3</code> displays
 <code>3</code>. See <a href="https://aplwiki.com/wiki/From">From</a> on
 the APL wiki.</li>
 <li><strong>Ellipsis, <code>…</code></strong>: a range function, like
@@ -2713,7 +2725,7 @@ the APL wiki.</li>
 characters: <code>'a'…'j'</code> is <code>'abcdefghij'</code> and
 <code>1…10</code> is <code>1 2 3 4 5 6 7 8 9 10</code>, inclusive at
 both ends, with the step inferred from the first one or two items on the
-left when given. The ellipses is <code>⎕UCS 8230</code>. See Adám B's <a
+left when given. The ellipss is <code>⎕UCS 8230</code>. See Adám B's <a
 href="https://dfns.dyalog.com/n_to.htm"><code>to</code>
 documentation</a> in the <em>dfns</em> workspace.</li>
 </ul>
