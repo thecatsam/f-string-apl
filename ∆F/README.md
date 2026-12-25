@@ -1,9 +1,10 @@
 # ∆F: Formatted String Literals for Dyalog APL
 
+<a id="top"></a>
 **∆F** (version v.0.6.1) is a tool that interprets APL *f-strings*&mdash; character vectors that mix multiline literal
 text with embedded code, variables, and formatting instructions. It evaluates code in the caller's
 environment and formats each text, code, or spacing sequence (a *field*) as a two-dimensional block, aligns the blocks, and catenates them
-left to right into a single character matrix. Special *shortcuts* are available to handle boxing, dates and times, numerical formatting, and more, using Dyalog utilities.
+left to right into a single character matrix. Concise *shortcuts* are available to handle boxing, dates and times, numerical and text formatting, and more, using Dyalog utilities.
 **∆F** is inspired by Python f-strings, but comes with an APL array style and syntax.
 
 **∆F** is `⎕IO`- and `⎕ML`-independent; the examples below use `⎕IO←0` and `⎕ML←1`, but you can use whatever you wish.
@@ -26,16 +27,22 @@ left to right into a single character matrix. Special *shortcuts* are available 
 - [Load-time configuration](#load-time-configuration)
 - [Limitations and known issues](#limitations-and-known-issues)
 
+<p align="right"><small></small><small><strong style="font-weight: 900;">Note: This sequence on the right:&emsp;<a href="#contents" title="Returns to top (TOC)"> ☰↑</a><br>returns you to the Table of Contents.&emsp;</strong></small></small></small></p>
+
 ## Quick start
+
+```
+   ⎕IO ⎕ML← 0 1      ⍝ Used for all examples...
+```
 
 Embed variables or arbitrary expressions in braces:
 
 ```
-   n← ⍪1+⍳3 ◇ nPi← ⍪○n
-   ∆F 'For n={ n }, n×Pi={ nPi }'
-For n=1, n×Pi=3.141592653589793
-      2       6.283185307179586
-      3       9.42477796076938
+   n← 1+⍳3 ◇ nPi← ○n ◇ IsOk← ⊃∘'no' 'yes' 
+   ∆F 'For n={ ⍪n }, n×Pi={⍪nPi}  OK? {IsOk ∧/n=nPi÷○1} '
+For n=1, n×Pi=3.141592654  OK? yes 
+      2       6.283185307          
+      3       9.424777961          
 ```
 
 Multiline text is built with the newline escape `` `◇ ``. Space fields such
@@ -854,6 +861,7 @@ and each call displays its result and returns an empty `1 0` matrix.
 Installation-level settings live in `∆F/Globals.aplns` and take effect when
 ∆F is loaded. Edit that file and reload to change them. `∆F⍨ 'globals'`
 shows the current values.
+> Installation-level settings are typically not reset after optional initial customization.
 
 | Global | Default | Meaning |
 | --- | --- | --- |
